@@ -1,52 +1,49 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect
 import os
 
 app = Flask(__name__)
-
-# Define the upload folder
-UPLOAD_FOLDER = './uploaded_files'
-ALLOWED_EXTENSIONS = {'stl', 'gcode', 'nc'}
+UPLOAD_FOLDER = "./uploaded_files"
+ALLOWED_EXTENSIONS = {'stl', 'gcode'}
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-
-# Ensure the upload folder exists
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Check if the file extension is valid
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
-        # Check if any files were uploaded
-        if 'file' not in request.files:
-            return 'No file part'
-        
-        file = request.files['file']
-        
-        # If there is no file selected, return an error
-        if file.filename == '':
-            return 'No selected file'
-        
-        # If the file is valid, save it with a mapped name
-        if file and allowed_file(file.filename):
-            filename = file.filename
-            name_part, extension = os.path.splitext(filename)
-            extension = extension.lower()
+        stl_file = request.files.get("stl_file")
+        gcode_file = request.files.get("gcode_file")
+
+        if stl_file and allowed_file(stl_file.filename) and gcode_file and allowed_file(gcode_file.filename):
+            # Extract the name (without extension) from the STL file
+            stl_filename = os.path.splitext(stl_file.filename)[0]
             
-            # Find existing matching file and rename accordingly
-            for ext in ['.stl', '.gcode', '.nc']:
-                existing_file = os.path.join(app.config['UPLOAD_FOLDER'], name_part + ext)
-                if os.path.exists(existing_file):
-                    filename = name_part + extension
-                    break
-            
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            return f'File {filename} uploaded successfully'
+            # Save the STL file with its original name
+            stl_save_path = os.path.join(app.config['UPLOAD_FOLDER'], stl_filename + ".stl")
+            stl_file.save(stl_save_path)
+
+            # Rename and save the G-code file with the same name as the STL file
+            gcode_extension = os.path.splitext(gcode_file.filename)[1]  # Keep original extension (.gcode or .nc)
+            gcode_save_path = os.path.join(app.config['UPLOAD_FOLDER'], stl_filename + gcode_extension)
+            gcode_file.save(gcode_save_path)
+
+            return '''
+                <script>
+                    alert("Files successfully uploaded!");
+                    window.location.href = "/";
+                </script>
+            '''
         else:
-            return 'Invalid file type. Only .stl, .gcode, and .nc files are allowed.'
-    
+            return '''
+                <script>
+                    alert("Invalid file type! Only STL, G-code (.gcode, .nc) files are allowed.");
+                    window.location.href = "/";
+                </script>
+            '''
+
     return render_template('index.html')
 
 if __name__ == '__main__':

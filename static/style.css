@@ -21,18 +21,39 @@ body {
 h1 {
     color: #1e90ff;
 }
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center-align everything */
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    text-align: center;
+    display: block; /* Ensures full width text alignment */
+    width: 100%;
+}
+input, select, button {
+    width: 100%; /* Ensure all input fields match in width */
+    padding: 10px;
+    margin-bottom: 15px; /* Add spacing between fields */
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-align: center; /* Center text inside inputs */
+}
 
 button {
-    background-color: #1e90ff;
+    background-color: #007BFF;
     color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
+    font-size: 16px;
     cursor: pointer;
+    border: none;
+    padding: 10px;
 }
 
 button:hover {
-    background-color: #1c86ee;
+    background-color: #0056b3;
 }
 
 input[type="file"] {

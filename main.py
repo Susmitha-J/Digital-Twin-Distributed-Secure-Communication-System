@@ -16,6 +16,7 @@ def index():
     if request.method == 'POST':
         stl_file = request.files.get("stl_file")
         gcode_file = request.files.get("gcode_file")
+        material = request.form.get("material")  # Get selected material
 
         if stl_file and allowed_file(stl_file.filename) and gcode_file and allowed_file(gcode_file.filename):
             # Extract the name (without extension) from the STL file
@@ -29,6 +30,11 @@ def index():
             gcode_extension = os.path.splitext(gcode_file.filename)[1]  # Keep original extension (.gcode or .nc)
             gcode_save_path = os.path.join(app.config['UPLOAD_FOLDER'], stl_filename + gcode_extension)
             gcode_file.save(gcode_save_path)
+
+            # Save the material selection in a .txt file with the same name as the STL file
+            material_save_path = os.path.join(app.config['UPLOAD_FOLDER'], stl_filename + ".txt")
+            with open(material_save_path, "w") as material_file:
+                material_file.write(f"Selected Material: {material}\n")
 
             return '''
                 <script>

@@ -45,7 +45,7 @@ def receive_data():
 
     # Extract melting temperature from the .gcode file
     temperature = extract_temperature(gcode_filename)
-
+    
     return jsonify({
         "message": "Feedstock preparation is done, ready to print.",
         "material": material,

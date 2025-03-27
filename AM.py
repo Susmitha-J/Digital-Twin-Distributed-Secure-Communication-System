@@ -3,7 +3,7 @@ import os
 import re
 
 app = Flask(__name__)
-UPLOAD_FOLDER = "uploads"
+UPLOAD_FOLDER = "AM_uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 def extract_temperature(gcode_path):

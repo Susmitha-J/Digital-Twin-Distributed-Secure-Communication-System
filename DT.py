@@ -3,7 +3,7 @@ import requests
 import os
 
 app = Flask(__name__)
-UPLOAD_FOLDER = "uploaded_files"
+UPLOAD_FOLDER = "DT_uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 AM_URL = "http://localhost:5001"  # URL of AM App

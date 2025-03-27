@@ -3,7 +3,7 @@ import requests
 import os
 
 app = Flask(__name__)
-UPLOAD_FOLDER = "uploaded_files"
+UPLOAD_FOLDER = "User_uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 

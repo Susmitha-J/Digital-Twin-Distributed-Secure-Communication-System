@@ -17,13 +17,31 @@
     </form>
 
     <br>
-    {% if video_url %}
-        <h2>Video of Toolpath:</h2>
-        <video width="640" height="480" controls>
-            <source src="{{ video_url }}" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
-    {% endif %}
+    <h2>Video of Toolpath:</h2>
+    <p id="loadingMessage" style="display: none;">Processing video... Please wait.</p>
+    
+    <video id="videoPlayer" width="640" height="480" controls style="display: none;">
+        <source src="{{ url_for('show_video') }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
 
+    <script>
+        // Check if the video is available
+        fetch("{{ url_for('show_video') }}")
+        .then(response => {
+            if (response.ok) {
+                document.getElementById("videoPlayer").style.display = "block";
+            } else {
+                document.getElementById("loadingMessage").style.display = "block";
+            }
+        })
+        .catch(error => {
+            console.error("Error loading video:", error);
+            document.getElementById("loadingMessage").style.display = "block";
+        });
+    </script>
 </body>
 </html>
+
+
+

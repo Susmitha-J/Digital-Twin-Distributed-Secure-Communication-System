@@ -7,15 +7,20 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from flask import Flask, request, render_template, redirect, url_for, send_from_directory
 import subprocess
+import shutil
 
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "uploads"
 VIDEO_FOLDER = "video"
+FRAME_FOLDER = os.path.join(VIDEO_FOLDER, "frames")
 STATIC_FOLDER = "static"
+
+# Ensure directories exist
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(STATIC_FOLDER, exist_ok=True)
 os.makedirs(VIDEO_FOLDER, exist_ok=True)
+os.makedirs(FRAME_FOLDER, exist_ok=True)
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["STATIC_FOLDER"] = STATIC_FOLDER
@@ -55,36 +60,46 @@ def plot_gcode(x_coords, y_coords, z_coords, frame_number, output_path):
     fig = plt.figure(figsize=(8, 8))
     ax = fig.add_subplot(111, projection="3d")
     
-    # We limit the number of points plotted to improve performance
-    points = np.array([x_coords[:frame_number], y_coords[:frame_number], z_coords[:frame_number]]).T.reshape(-1, 1, 3)
+    sampled_indices = np.linspace(0, frame_number - 1, min(frame_number, 500), dtype=int)
+    x_sampled, y_sampled, z_sampled = x_coords[sampled_indices], y_coords[sampled_indices], z_coords[sampled_indices]
+
+    points = np.array([x_sampled, y_sampled, z_sampled]).T.reshape(-1, 1, 3)
     segments = np.concatenate([points[:-1], points[1:]], axis=1)
-    cmap = plt.get_cmap("coolwarm")
     
+    cmap = plt.get_cmap("coolwarm")
     lc = Line3DCollection(segments, cmap=cmap, linewidth=2)
     lc.set_array(np.linspace(0, 1, len(segments)))
-    ax.add_collection3d(lc)
     
-    ax.set_xlim(min(x_coords), max(x_coords))
-    ax.set_ylim(min(y_coords), max(y_coords))
-    ax.set_zlim(min(z_coords), max(z_coords))
+    ax.add_collection3d(lc)
+    ax.set_xlim(min(x_sampled), max(x_sampled))
+    ax.set_ylim(min(y_sampled), max(y_sampled))
+    ax.set_zlim(min(z_sampled), max(z_sampled))
     ax.set_xlabel("X Axis")
     ax.set_ylabel("Y Axis")
     ax.set_zlabel("Z Axis")
     ax.set_title("3D Toolpath Visualization")
     ax.view_init(elev=30, azim=45)
+    
     plt.savefig(output_path, dpi=100)
     plt.close()
 
-def create_video_from_frames(frame_folder, video_output_path):
-    # Use a faster frame rate for video creation
-    subprocess.run([
-        "ffmpeg", 
-        "-framerate", "24",  # Faster frame rate for quicker video rendering
-        "-i", os.path.join(frame_folder, "frame_%04d.png"),  # Ensure the correct pattern
-        "-c:v", "libx264", 
-        "-pix_fmt", "yuv420p", 
+def create_video_from_frames():
+    video_output_path = os.path.join(VIDEO_FOLDER, "toolpath_video.mp4")
+
+    # Corrected `ffmpeg` command to ensure sequential ordering
+    command = [
+        "ffmpeg",
+        "-y",  # Overwrite existing file
+        "-framerate", "10",  # Adjust frame rate for better video
+        "-i", os.path.join(FRAME_FOLDER, "frame_%04d.png"),  # Ensure sequential ordering
+        "-c:v", "libx264",
+        "-pix_fmt", "yuv420p",
         video_output_path
-    ])
+    ]
+
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    print("FFmpeg Output:", result.stdout)
+    print("FFmpeg Error:", result.stderr)
 
 @app.route("/", methods=["GET", "POST"])
 def upload_file():
@@ -99,24 +114,23 @@ def upload_file():
         if file and allowed_file(file.filename):
             filepath = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
             file.save(filepath)
-            
+
             x_coords, y_coords, z_coords = parse_gcode(filepath)
             if x_coords.size == 0:
                 return "Error: No valid movement found in G-code!"
             
-            frame_folder = os.path.join(app.config["VIDEO_FOLDER"], "frames")
-            os.makedirs(frame_folder, exist_ok=True)
-            
-            # Save frames with a reduced sampling rate for faster processing
-            frame_interval = max(1, len(x_coords) // 200)  # Reduce the number of frames (sample every 200th point)
-            for i in range(1, len(x_coords), frame_interval):  # Generate fewer frames
-                plot_path = os.path.join(frame_folder, f"frame_{i:04d}.png")
-                plot_gcode(x_coords, y_coords, z_coords, i, plot_path)
-            
-            # Create the video from frames
-            video_output_path = os.path.join(app.config["VIDEO_FOLDER"], "toolpath_video.mp4")
-            create_video_from_frames(frame_folder, video_output_path)
-            
+            # Clear old frames before generating new ones
+            shutil.rmtree(FRAME_FOLDER, ignore_errors=True)
+            os.makedirs(FRAME_FOLDER, exist_ok=True)
+
+            frame_interval = max(1, len(x_coords) // 100)  # Reduce number of frames for speed
+            for i, frame_num in enumerate(range(1, len(x_coords), frame_interval), start=1):
+                plot_path = os.path.join(FRAME_FOLDER, f"frame_{i:04d}.png")  # Sequential naming
+                plot_gcode(x_coords, y_coords, z_coords, frame_num, plot_path)
+
+            # Generate the video
+            create_video_from_frames()
+
             return redirect(url_for("show_video"))
     
     return render_template("printer_home.html")

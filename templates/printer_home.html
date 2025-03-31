@@ -17,31 +17,13 @@
     </form>
 
     <br>
-    <h2>Video of Toolpath:</h2>
-    <p id="loadingMessage" style="display: none;">Processing video... Please wait.</p>
-    
-    <video id="videoPlayer" width="640" height="480" controls style="display: none;">
-        <source src="{{ url_for('show_video') }}" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
+    <h2>Generated 3D Toolpath:</h2>
+    <p id="loadingMessage" style="display: none;">Processing image... Please wait.</p>
 
-    <script>
-        // Check if the video is available
-        fetch("{{ url_for('show_video') }}")
-        .then(response => {
-            if (response.ok) {
-                document.getElementById("videoPlayer").style.display = "block";
-            } else {
-                document.getElementById("loadingMessage").style.display = "block";
-            }
-        })
-        .catch(error => {
-            console.error("Error loading video:", error);
-            document.getElementById("loadingMessage").style.display = "block";
-        });
-    </script>
+    {% if image_url %}
+        <img id="toolpathImage" src="{{ image_url }}" alt="3D Toolpath" width="800" height="600">
+    {% else %}
+        <p>No image available. Please upload a G-code file first.</p>
+    {% endif %}
 </body>
 </html>
-
-
-

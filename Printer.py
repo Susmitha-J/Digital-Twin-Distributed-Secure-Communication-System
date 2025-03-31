@@ -4,36 +4,34 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Line3DCollection
+from mpl_toolkits.mplot3d import Axes3D
 from flask import Flask, request, render_template, redirect, url_for, send_from_directory
-import subprocess
 import shutil
+from scipy.spatial import Delaunay
 
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "uploads"
-VIDEO_FOLDER = "video"
-FRAME_FOLDER = os.path.join(VIDEO_FOLDER, "frames")
 STATIC_FOLDER = "static"
+IMAGE_FOLDER = os.path.join(STATIC_FOLDER, "images")
 
 # Ensure directories exist
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(STATIC_FOLDER, exist_ok=True)
-os.makedirs(VIDEO_FOLDER, exist_ok=True)
-os.makedirs(FRAME_FOLDER, exist_ok=True)
+os.makedirs(IMAGE_FOLDER, exist_ok=True)
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-app.config["STATIC_FOLDER"] = STATIC_FOLDER
-app.config["VIDEO_FOLDER"] = VIDEO_FOLDER
+app.config["IMAGE_FOLDER"] = IMAGE_FOLDER
 ALLOWED_EXTENSIONS = {"nc", "gcode"}
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def parse_gcode(gcode_path):
+    """Extracts X, Y, Z coordinates from G-code file."""
     x_coords, y_coords, z_coords = [], [], []
     x, y, z = 0, 0, 0  
-    
+
     with open(gcode_path, "r") as file:
         lines = file.readlines()
     
@@ -56,53 +54,28 @@ def parse_gcode(gcode_path):
 
     return np.array(x_coords), np.array(y_coords), np.array(z_coords)
 
-def plot_gcode(x_coords, y_coords, z_coords, frame_number, output_path):
+def plot_filled_gcode(x_coords, y_coords, z_coords, output_path):
+    """Creates and saves a filled 3D plot of the toolpath."""
     fig = plt.figure(figsize=(8, 8))
     ax = fig.add_subplot(111, projection="3d")
-    
-    sampled_indices = np.linspace(0, frame_number - 1, min(frame_number, 500), dtype=int)
-    x_sampled, y_sampled, z_sampled = x_coords[sampled_indices], y_coords[sampled_indices], z_coords[sampled_indices]
 
-    points = np.array([x_sampled, y_sampled, z_sampled]).T.reshape(-1, 1, 3)
-    segments = np.concatenate([points[:-1], points[1:]], axis=1)
-    
-    cmap = plt.get_cmap("coolwarm")
-    lc = Line3DCollection(segments, cmap=cmap, linewidth=2)
-    lc.set_array(np.linspace(0, 1, len(segments)))
-    
-    ax.add_collection3d(lc)
-    ax.set_xlim(min(x_sampled), max(x_sampled))
-    ax.set_ylim(min(y_sampled), max(y_sampled))
-    ax.set_zlim(min(z_sampled), max(z_sampled))
+    if len(x_coords) >= 4:
+        points = np.column_stack((x_coords, y_coords, z_coords))
+        tri = Delaunay(points[:, :2])  
+        ax.plot_trisurf(points[:, 0], points[:, 1], points[:, 2], triangles=tri.simplices, cmap="coolwarm", alpha=0.8)
+
     ax.set_xlabel("X Axis")
     ax.set_ylabel("Y Axis")
     ax.set_zlabel("Z Axis")
-    ax.set_title("3D Toolpath Visualization")
-    ax.view_init(elev=30, azim=45)
-    
+    ax.set_title("3D Filled Toolpath Visualization")
+    ax.view_init(elev=45, azim=45)
+
     plt.savefig(output_path, dpi=100)
     plt.close()
 
-def create_video_from_frames():
-    video_output_path = os.path.join(VIDEO_FOLDER, "toolpath_video.mp4")
-
-    # Corrected `ffmpeg` command to ensure sequential ordering
-    command = [
-        "ffmpeg",
-        "-y",  # Overwrite existing file
-        "-framerate", "10",  # Adjust frame rate for better video
-        "-i", os.path.join(FRAME_FOLDER, "frame_%04d.png"),  # Ensure sequential ordering
-        "-c:v", "libx264",
-        "-pix_fmt", "yuv420p",
-        video_output_path
-    ]
-
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    print("FFmpeg Output:", result.stdout)
-    print("FFmpeg Error:", result.stderr)
-
 @app.route("/", methods=["GET", "POST"])
 def upload_file():
+    image_url = None
     if request.method == "POST":
         if "file" not in request.files:
             return "No file uploaded!"
@@ -119,25 +92,17 @@ def upload_file():
             if x_coords.size == 0:
                 return "Error: No valid movement found in G-code!"
             
-            # Clear old frames before generating new ones
-            shutil.rmtree(FRAME_FOLDER, ignore_errors=True)
-            os.makedirs(FRAME_FOLDER, exist_ok=True)
+            # Generate and save the final image
+            output_image_path = os.path.join(IMAGE_FOLDER, "final_toolpath.png")
+            plot_filled_gcode(x_coords, y_coords, z_coords, output_image_path)
 
-            frame_interval = max(1, len(x_coords) // 100)  # Reduce number of frames for speed
-            for i, frame_num in enumerate(range(1, len(x_coords), frame_interval), start=1):
-                plot_path = os.path.join(FRAME_FOLDER, f"frame_{i:04d}.png")  # Sequential naming
-                plot_gcode(x_coords, y_coords, z_coords, frame_num, plot_path)
+            image_url = url_for("get_image", filename="final_toolpath.png")
 
-            # Generate the video
-            create_video_from_frames()
+    return render_template("printer_home.html", image_url=image_url)
 
-            return redirect(url_for("show_video"))
-    
-    return render_template("printer_home.html")
-
-@app.route("/video")
-def show_video():
-    return send_from_directory(app.config["VIDEO_FOLDER"], "toolpath_video.mp4")
+@app.route("/static/images/<filename>")
+def get_image(filename):
+    return send_from_directory(app.config["IMAGE_FOLDER"], filename)
 
 if __name__ == "__main__":
     app.run(debug=True)

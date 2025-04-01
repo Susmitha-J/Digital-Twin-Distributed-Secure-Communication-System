@@ -2,4 +2,13 @@
     <h3>{{ received_data.message }}</h3>
     <p><strong>Material:</strong> {{ received_data.material }}</p>
     <p><strong>Melting Temperature:</strong> {{ received_data.melting_temperature }}°C</p>
+    
+    {% if image_url %}
+        <div>
+            <h4>3D Toolpath Visualization:</h4>
+            <img src="{{ image_url }}" alt="Toolpath Visualization" style="max-width: 100%; height: auto;">
+        </div>
+    {% else %}
+        <p>No toolpath image available.</p>
+    {% endif %}
 </div>

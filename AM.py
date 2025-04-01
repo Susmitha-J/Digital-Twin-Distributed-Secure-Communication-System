@@ -5,7 +5,7 @@ import requests  # To send data to another API
 
 app = Flask(__name__)
 UPLOAD_FOLDER = "AM_uploads"
-TARGET_API_URL = "http://localhost:5003/process"  # Change this to the actual target API
+TARGET_API_URL = "http://localhost:5003/process"  # Change this if needed
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
@@ -49,19 +49,26 @@ def receive_data():
     # Extract melting temperature from the .gcode file
     temperature = extract_temperature(gcode_filename)
 
-    # Send data to another API
+    # Prepare data payload
     payload = {
         "message": "Feedstock preparation is done, ready to print.",
         "material": material,
         "melting_temperature": temperature
     }
 
+    files = {
+        "gcode_file": open(gcode_filename, "rb")  # Send the actual G-code file
+    }
+
     try:
-        response = requests.post(TARGET_API_URL, json=payload)
+        # Send JSON + G-code file to processing API
+        response = requests.post(TARGET_API_URL, data=payload, files=files)
         response_data = response.json()
         return jsonify(response_data), response.status_code  # Return response from the second API
     except requests.exceptions.RequestException as e:
         return jsonify({"message": "Failed to connect to the processing API", "error": str(e)}), 500
+    finally:
+        files["gcode_file"].close()  # Ensure the file is closed after sending
 
 if __name__ == '__main__':
     app.run(port=5001, debug=True)  # AM app runs on port 5001

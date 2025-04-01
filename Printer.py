@@ -79,8 +79,13 @@ def plot_filled_gcode(x_coords, y_coords, z_coords, output_path):
 def display_results():
     """Displays the latest visualization & received data from AM."""
     global received_data
-    image_url = url_for("get_image", filename="final_toolpath.png") if os.path.exists(os.path.join(IMAGE_FOLDER, "final_toolpath.png")) else None
+    # Only display the image if it's present and processing is done
+    image_url = None
+    if 'status' in received_data and received_data['status'] == 'done':
+        image_url = url_for("get_image", filename="final_toolpath.png")
+    
     return render_template("printer_home.html", image_url=image_url, received_data=received_data)
+
 
 @app.route("/process", methods=["POST"])
 def process_data():
@@ -96,7 +101,8 @@ def process_data():
     received_data = {
         "message": message,
         "material": material,
-        "melting_temperature": melting_temperature
+        "melting_temperature": melting_temperature,
+        "status": "processing"
     }
 
     # Handle G-code file
@@ -116,6 +122,10 @@ def process_data():
 
         output_image_path = os.path.join(IMAGE_FOLDER, "final_toolpath.png")
         plot_filled_gcode(x_coords, y_coords, z_coords, output_image_path)
+
+        # After processing is complete, update the status
+        received_data["status"] = "done"
+        received_data["message"] = "Printing is done"
 
     return jsonify({"message": "Data and G-code received successfully", "status": "success"}), 200
 

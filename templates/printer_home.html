@@ -1,14 +1,32 @@
-<div>
-    <h3>{{ received_data.message }}</h3>
-    <p><strong>Material:</strong> {{ received_data.material }}</p>
-    <p><strong>Melting Temperature:</strong> {{ received_data.melting_temperature }}°C</p>
-    
-    {% if image_url %}
-        <div>
-            <h4>3D Toolpath Visualization:</h4>
-            <img src="{{ image_url }}" alt="Toolpath Visualization" style="max-width: 100%; height: auto;">
-        </div>
-    {% else %}
-        <p>No toolpath image available.</p>
-    {% endif %}
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Home</title>
+</head>
+<body>
+    <h1>Printer Home</h1>
+
+    <div>
+        <h3>{{ message }}</h3>
+        <p><strong>Material:</strong> {{ material }}</p>
+        <p><strong>G-code Filename:</strong> {{ gcode_filename }}</p>
+        <p><strong>Response from Target App:</strong> {{ response_data.get('message', 'No message received') }}</p>
+    </div>
+
+    <div>
+        <h4>G-code File:</h4>
+        <a href="{{ url_for('static', filename='User_uploads/' + gcode_filename + '.gcode') }}" download>Download G-code</a>
+    </div>
+
+    <!-- Display the generated image -->
+    <div>
+        <h4>Generated Toolpath Image:</h4>
+        <img src="{{ url_for('static', filename='images/' + gcode_filename + '_toolpath.png') }}" alt="Toolpath Image">
+    </div>
+</body>
+</html>
+
+
+

@@ -1,11 +1,15 @@
-from flask import Flask, request, render_template, jsonify
+from flask import Flask, request, render_template, jsonify, redirect, url_for
 import requests
 import os
 
 app = Flask(__name__)
 UPLOAD_FOLDER = "User_uploads"
+STATIC_FOLDER = "static"
+IMAGE_FOLDER = os.path.join(STATIC_FOLDER, "images")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(IMAGE_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["IMAGE_FOLDER"] = IMAGE_FOLDER
 
 TARGET_APP_URL = "http://localhost:5002"  # Change this to the correct endpoint
 
@@ -14,6 +18,17 @@ ALLOWED_EXTENSIONS = {".gcode", ".nc"}
 def allowed_file(filename):
     """Check if file has an allowed extension."""
     return os.path.splitext(filename)[1].lower() in ALLOWED_EXTENSIONS
+
+def generate_image(gcode_filename):
+    """Generate a 3D image of the toolpath based on the G-code."""
+    # Here you would add the code to generate and save the image based on the G-code file
+    # For example, let's assume the image is saved with the same base name as the G-code file.
+    image_path = os.path.join(IMAGE_FOLDER, gcode_filename + "_toolpath.png")
+    # Add your toolpath generation and saving code here
+    # This is just a placeholder for now:
+    with open(image_path, 'w') as f:
+        f.write("Generated image data for toolpath.")  # Simulating an image file for now
+    return image_path
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -45,12 +60,14 @@ def index():
                     response = requests.post(TARGET_APP_URL, files=files)
                     response_data = response.json()
 
-                return f'''
-                    <script>
-                        alert("Files successfully uploaded and sent! Response: {response_data.get('message', 'Success')}");
-                        window.location.href = "/";
-                    </script>
-                '''
+                # Generate and save the toolpath image
+                image_path = generate_image(gcode_filename)
+
+                # Pass data to the printer_home.html template, including the image path
+                return render_template("printer_home.html", message="Files successfully uploaded and sent!", 
+                                       material=material, gcode_filename=gcode_filename, 
+                                       response_data=response_data, image_url=image_path)
+
             except requests.exceptions.RequestException as e:
                 return f'''
                     <script>

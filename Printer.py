@@ -5,9 +5,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
-from flask import Flask, request, render_template, redirect, url_for, send_from_directory
-import shutil
-from scipy.spatial import Delaunay
+from flask import Flask, request, render_template, redirect, url_for, send_from_directory, jsonify
 
 app = Flask(__name__)
 
@@ -23,6 +21,9 @@ os.makedirs(IMAGE_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["IMAGE_FOLDER"] = IMAGE_FOLDER
 ALLOWED_EXTENSIONS = {"nc", "gcode"}
+
+# Global storage for AM data
+received_data = {}
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -75,6 +76,9 @@ def plot_filled_gcode(x_coords, y_coords, z_coords, output_path):
 
 @app.route("/", methods=["GET", "POST"])
 def upload_file():
+    """Handles file uploads and displays the visualization + AM data."""
+    global received_data  # Use stored data from AM
+
     image_url = None
     if request.method == "POST":
         if "file" not in request.files:
@@ -98,11 +102,28 @@ def upload_file():
 
             image_url = url_for("get_image", filename="final_toolpath.png")
 
-    return render_template("printer_home.html", image_url=image_url)
+    return render_template("printer_home.html", image_url=image_url, received_data=received_data)
+
+@app.route("/process", methods=["POST"])
+def process_data():
+    """Receives and stores data from AM app."""
+    global received_data
+
+    data = request.get_json()
+    if not data:
+        return jsonify({"message": "No data received"}), 400
+
+    received_data = {
+        "message": data.get("message", "No message received"),
+        "material": data.get("material", "Unknown"),
+        "melting_temperature": data.get("melting_temperature", "Unknown")
+    }
+
+    return jsonify({"message": "Data received successfully", "status": "success"}), 200
 
 @app.route("/static/images/<filename>")
 def get_image(filename):
     return send_from_directory(app.config["IMAGE_FOLDER"], filename)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=5003, debug=True)

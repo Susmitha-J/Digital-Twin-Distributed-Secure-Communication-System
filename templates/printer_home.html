@@ -1,29 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Printer Toolpath Viewer</title>
-</head>
-<body>
-    <h1>Upload G-code for 3D Toolpath Visualization</h1>
-
-    <!-- Form to upload G-code file -->
-    <form action="/" method="POST" enctype="multipart/form-data">
-        <label for="file">Choose a G-code file:</label>
-        <input type="file" id="file" name="file" accept=".gcode,.nc" required>
-        <br><br>
-        <input type="submit" value="Upload">
-    </form>
-
-    <br>
-    <h2>Generated 3D Toolpath:</h2>
-    <p id="loadingMessage" style="display: none;">Processing image... Please wait.</p>
-
-    {% if image_url %}
-        <img id="toolpathImage" src="{{ image_url }}" alt="3D Toolpath" width="800" height="600">
-    {% else %}
-        <p>No image available. Please upload a G-code file first.</p>
-    {% endif %}
-</body>
-</html>
+<div>
+    <h3>{{ received_data.message }}</h3>
+    <p><strong>Material:</strong> {{ received_data.material }}</p>
+    <p><strong>Melting Temperature:</strong> {{ received_data.melting_temperature }}°C</p>
+</div>

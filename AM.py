@@ -1,9 +1,12 @@
 from flask import Flask, request, jsonify
 import os
 import re
+import requests  # To send data to another API
 
 app = Flask(__name__)
 UPLOAD_FOLDER = "AM_uploads"
+TARGET_API_URL = "http://localhost:5003/process"  # Change this to the actual target API
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 def extract_temperature(gcode_path):
@@ -46,11 +49,19 @@ def receive_data():
     # Extract melting temperature from the .gcode file
     temperature = extract_temperature(gcode_filename)
 
-    return jsonify({
+    # Send data to another API
+    payload = {
         "message": "Feedstock preparation is done, ready to print.",
         "material": material,
         "melting_temperature": temperature
-    }), 200
+    }
+
+    try:
+        response = requests.post(TARGET_API_URL, json=payload)
+        response_data = response.json()
+        return jsonify(response_data), response.status_code  # Return response from the second API
+    except requests.exceptions.RequestException as e:
+        return jsonify({"message": "Failed to connect to the processing API", "error": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(port=5001, debug=True)  # AM app runs on port 5001

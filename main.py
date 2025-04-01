@@ -9,7 +9,7 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 TARGET_APP_URL = "http://localhost:5002"  # Change this to the correct endpoint
 
-ALLOWED_EXTENSIONS = {".stl", ".gcode", ".nc"}
+ALLOWED_EXTENSIONS = {".gcode", ".nc"}
 
 def allowed_file(filename):
     """Check if file has an allowed extension."""
@@ -18,33 +18,27 @@ def allowed_file(filename):
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
-        stl_file = request.files.get("stl_file")
         gcode_file = request.files.get("gcode_file")
         material = request.form.get("material")  # Get selected material
 
-        if stl_file and allowed_file(stl_file.filename) and gcode_file and allowed_file(gcode_file.filename):
-            # Extract the base name (without extension) from the STL file
-            stl_filename = os.path.splitext(stl_file.filename)[0]
-            
-            # Save the STL file
-            stl_save_path = os.path.join(app.config["UPLOAD_FOLDER"], stl_filename + ".stl")
-            stl_file.save(stl_save_path)
-
-            # Rename and save the G-code file with the same name as the STL file
+        if gcode_file and allowed_file(gcode_file.filename):
+            # Extract the base name (without extension) from the G-code file
+            gcode_filename = os.path.splitext(gcode_file.filename)[0]
             gcode_extension = os.path.splitext(gcode_file.filename)[1]  # Keep original extension
-            gcode_save_path = os.path.join(app.config["UPLOAD_FOLDER"], stl_filename + gcode_extension)
+            
+            # Save the G-code file
+            gcode_save_path = os.path.join(app.config["UPLOAD_FOLDER"], gcode_filename + gcode_extension)
             gcode_file.save(gcode_save_path)
 
-            # Save the material selection in a .txt file
-            material_save_path = os.path.join(app.config["UPLOAD_FOLDER"], stl_filename + ".txt")
+            # Save the material selection in a .txt file with the same name as the G-code file
+            material_save_path = os.path.join(app.config["UPLOAD_FOLDER"], gcode_filename + ".txt")
             with open(material_save_path, "w") as material_file:
                 material_file.write(f"Selected Material: {material}\n")
 
             # Send files to another app running on localhost
             try:
-                with open(stl_save_path, "rb") as stl, open(gcode_save_path, "rb") as gcode, open(material_save_path, "rb") as material_txt:
+                with open(gcode_save_path, "rb") as gcode, open(material_save_path, "rb") as material_txt:
                     files = {
-                        "stl_file": stl,
                         "gcode_file": gcode,
                         "txt_file": material_txt
                     }
@@ -67,7 +61,7 @@ def index():
         else:
             return '''
                 <script>
-                    alert("Invalid file type! Only STL, G-code (.gcode, .nc) files are allowed.");
+                    alert("Invalid file type! Only G-code (.gcode, .nc) files are allowed.");
                     window.location.href = "/";
                 </script>
             '''

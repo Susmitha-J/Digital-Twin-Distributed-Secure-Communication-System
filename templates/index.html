@@ -32,8 +32,8 @@
     <div class="container">
         <h1>Upload STL & G-code Files</h1>
         <form action="/" method="post" enctype="multipart/form-data" onsubmit="showSuccessMessage()">
-            <label for="stl_file">Choose an STL file:</label>
-            <input type="file" name="stl_file" id="stl_file" accept=".stl" required onchange="validateFile(this, ['stl'])">
+            <!-- <label for="stl_file">Choose an STL file:</label>
+            <input type="file" name="stl_file" id="stl_file" accept=".stl" required onchange="validateFile(this, ['stl'])"> -->
             <br><br>
             <label for="gcode_file">Choose a G-code file:</label>
             <input type="file" name="gcode_file" id="gcode_file" accept=".gcode, .nc" required onchange="validateFile(this, ['gcode', 'nc'])">

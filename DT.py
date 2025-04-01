@@ -8,7 +8,7 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 AM_URL = "http://localhost:5001"  # URL of AM App
 
-@app.route("/dt_files", methods=["POST"])
+@app.route("/", methods=["POST"])
 def receive_from_app():
     """Receives files & confirmation from an external app and forwards them to AM."""
     
@@ -42,7 +42,7 @@ def receive_from_app():
         response_data = response.json()
     except requests.exceptions.RequestException as e:
         return jsonify({"message": f"Failed to connect to AM: {str(e)}"}), 500
-    print(response.json()) 
+
     return jsonify(response_data), 200
 
 if __name__ == "__main__":

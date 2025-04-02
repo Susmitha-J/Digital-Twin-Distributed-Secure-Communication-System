@@ -15,18 +15,22 @@
         <p><strong>Response from Target App:</strong> {{ response_data.get('message', 'No message received') }}</p>
     </div>
 
+    <!-- Display the final toolpath image -->
+    {% if image_url %}
     <div>
-        <h4>G-code File:</h4>
-        <a href="{{ url_for('static', filename='User_uploads/' + gcode_filename + '.gcode') }}" download>Download G-code</a>
+        <h4>Final 3D Product:</h4>
+        <img src="{{ image_url }}" alt="Final Toolpath Image" style="max-width: 100%; height: auto;">
     </div>
+    {% else %}
+    <p>No toolpath image available.</p>
+    {% endif %}
 
-    <!-- Display the generated image -->
-    <div>
-        <h4>Generated Toolpath Image:</h4>
-        <img src="{{ url_for('static', filename='images/' + gcode_filename + '_toolpath.png') }}" alt="Toolpath Image">
+    <!-- Exit Printer Button -->
+    <div style="margin-top: 20px;">
+        <form action="/" method="get">
+            <button type="submit" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Exit Printer</button>
+        </form>
     </div>
 </body>
 </html>
-
-
 

@@ -64,12 +64,12 @@ def plot_filled_gcode(x_coords, y_coords, z_coords, output_path):
     if len(x_coords) >= 4:
         points = np.column_stack((x_coords, y_coords, z_coords))
         tri = Delaunay(points[:, :2])  
-        ax.plot_trisurf(points[:, 0], points[:, 1], points[:, 2], triangles=tri.simplices, cmap="coolwarm", alpha=0.8)
+        ax.plot_trisurf(points[:, 0], points[:, 1], points[:, 2], triangles=tri.simplices, cmap="turbo", alpha=0.8)
 
     ax.set_xlabel("X Axis")
     ax.set_ylabel("Y Axis")
     ax.set_zlabel("Z Axis")
-    ax.set_title("3D Filled Toolpath Visualization")
+    ax.set_title("3D Printer Output Visualization")
     ax.view_init(elev=45, azim=45)
 
     plt.savefig(output_path, dpi=100)

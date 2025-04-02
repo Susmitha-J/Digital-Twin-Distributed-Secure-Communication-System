@@ -9,6 +9,6 @@ AM.py recieves the files from DT.py and moves on to the Printer.py to process th
 ## Construction:
 1. clone the repo
 2. Utilize the requirements.txt
-3.Run DT.py and AM.py and then run main.py to experiment and play 
+3. Run DT.py and AM.py and then run main.py to experiment and play 
  
 

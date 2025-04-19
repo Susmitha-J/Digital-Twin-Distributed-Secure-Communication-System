@@ -1,0 +1,10 @@
+path: /home/tpbnk/Desktop/Dummy_AM_DT/yolo_stuff/
+train: images/train
+val: images/test
+
+#classes
+names:
+  0: cylinder
+  1: counterfeit
+  2: hemisphere
+  3: sphere

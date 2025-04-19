@@ -2,7 +2,7 @@ import os
 import random
 import shutil
 
-def split_dataset(source_folder, train_folder='train', val_folder='val', train_ratio=0.8, seed=None):
+def split_dataset(source_folder, train_folder='train', val_folder='val', train_ratio=0.8, seed=42):
     if not os.path.exists(source_folder):
         raise ValueError(f"Source folder '{source_folder}' does not exist.")
 

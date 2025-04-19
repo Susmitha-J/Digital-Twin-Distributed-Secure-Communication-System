@@ -10,5 +10,5 @@ def count_items_in_folder(folder_path):
     return len(items)
 
 # Example usage
-folder = "cylinders_output"
+folder = "val"
 print(f"Number of items in '{folder}':", count_items_in_folder(folder))

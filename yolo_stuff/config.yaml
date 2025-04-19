@@ -1,0 +1,10 @@
+path: /
+train: images
+val: images
+
+#classes
+names:
+  0: cylinder
+  1: counterfeit
+  2: hemisphere
+  3: sphere

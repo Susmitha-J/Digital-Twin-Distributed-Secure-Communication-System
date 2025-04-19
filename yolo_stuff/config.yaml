@@ -1,6 +1,6 @@
-path: /
-train: images
-val: images
+path: /home/tpbnk/Desktop/Dummy_AM_DT/yolo_stuff/
+train: images/train
+val: images/test
 
 #classes
 names:

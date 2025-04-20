@@ -1,0 +1,8 @@
+
+📷 Image: sphere.png
+🎯 Total Objects Detected: 1
+🔍 Detected Classes:
+  - sphere: 1
+
+✅ Ready to Print: sphere
+--------------------------------------------------

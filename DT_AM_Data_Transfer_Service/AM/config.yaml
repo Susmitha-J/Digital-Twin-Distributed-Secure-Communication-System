@@ -1,0 +1,9 @@
+protocol: http
+http:
+  send_endpoint: "http://localhost:5000/dt/sensordata"
+  receive_endpoint: "http://localhost:5002/am/commands"
+coap:
+  send_endpoint: "coap://localhost:5683/dt/sensordata"
+  receive_resource: "/am/commands"
+  bind_port: 5684
+ 

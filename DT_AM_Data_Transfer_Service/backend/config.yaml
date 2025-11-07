@@ -1,0 +1,20 @@
+protocol: "http"   # switch to mqtt, amqp, coap etc.
+
+# HTTP configuration
+http:
+  endpoint: "http://localhost:5002/receive"
+
+# MQTT configuration
+mqtt:
+  broker: "mqtt-broker"    # or "mqtt-broker" if running inside Docker Compose
+  port: 9883
+  topic: "test/topic"
+  qos: 1
+  retain: false
+
+coap:
+  send_endpoint: "coap://localhost:5684/am/commands"
+  receive_resource: "/dt/sensordata"
+  bind_ip: "DT_IP"
+  bind_port: 5683
+

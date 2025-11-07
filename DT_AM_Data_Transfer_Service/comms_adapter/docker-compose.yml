@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+    volumes:
+       - ./certs:/mosquitto/certs
+       - ./mosquitto:/mosquitto/config
+
+  mqtt-client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - mqtt-broker

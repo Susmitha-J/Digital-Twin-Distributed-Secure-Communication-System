@@ -1,4 +1,0 @@
-cylinder
-counterfeit
-hemisphere
-sphere

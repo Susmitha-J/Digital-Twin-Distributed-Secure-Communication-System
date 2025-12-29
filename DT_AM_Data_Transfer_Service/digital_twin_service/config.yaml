@@ -1,0 +1,22 @@
+protocol:
+  mqtt:
+    # Messages originating from DT and going to AM
+    from_dt:
+      broker: mqtt-broker-dev   # or "localhost" when not in Docker
+      port: 1883
+      topic: dt/am/data
+
+    # Messages destined to DT and coming from AM
+    to_dt:
+      broker: mqtt-broker-dev
+      port: 1883
+      topic: am/dt/data
+
+  http:
+    # If you ever use HTTP calls from DT -> AM instead of MQTT
+    from_dt:
+      endpoint: http://am-service:5002/am/ingest   # placeholder
+
+    # HTTP calls from AM -> DT (if you add them)
+    to_dt:
+      endpoint: http://dt-service:5001/dt/ingest   # placeholder

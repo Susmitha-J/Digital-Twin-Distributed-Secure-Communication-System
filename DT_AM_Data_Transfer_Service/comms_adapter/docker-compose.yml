@@ -1,17 +1,19 @@
-version: '3.8'
 services:
   mqtt-broker:
-    image: eclipse-mosquitto
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker-dev
     ports:
       - "1883:1883"
-      - "8883:8883"
     volumes:
-       - ./certs:/mosquitto/certs
-       - ./mosquitto:/mosquitto/config
+      - ./mosquitto:/mosquitto/config    
 
-  mqtt-client:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    depends_on:
-      - mqtt-broker
+  rabbitmq-dev:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-dev
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: dtuser
+      RABBITMQ_DEFAULT_PASS: dtpass
+      RABBITMQ_DEFAULT_VHOST: /

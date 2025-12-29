@@ -1,18 +1,20 @@
 protocol: http  # https, amqp, opcua, coap, grpc, mqtt
 
 mqtt:
-  broker: "localhost"
-  port: 8883
-  topic: "digitaltwin/data"
-  tls:
-    ca_cert: "certs/ca/ca.crt"
-    certfile: "certs/servers/mqtt.crt"
-    keyfile: "certs/servers/mqtt.key"
+  "broker": "mqtt-broker-dev"
+  "port": 1883
+  "topic": "dt/am/data"
+  "client_id": "dt_service"
+  "qos": 1
+  "keepalive": 60
+  "username": null
+  "password": null
+  "use_tls": false
 
 https:
   endpoint: "https://localhost:5002/receive"
   tls:
-    certfile: "certs/servers/https.crt"
+    certfile: "certs/servers/https.crt" 
     keyfile: "certs/servers/https.key"
 
 http:

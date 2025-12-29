@@ -11,6 +11,7 @@ from cryptography.fernet import Fernet
 import ipfshttpclient
 import requests
 from comms_adapter import load_adapter
+from iam_service.security import jwt_required
 
 load_dotenv()
 
@@ -90,6 +91,7 @@ def login():
         return jsonify({"message": "Invalid Username or password"}), 401
     
 @app.route('/gcodes', methods=['GET'])
+@jwt_required()
 def get_gcode_files():
     token = request.headers.get("Authorization")
     if token and token.startswith("Bearer "):
@@ -112,6 +114,7 @@ def get_gcode_files():
         return jsonify({"message": "Invalid token"}), 403
     
 @app.route('/receive', methods=['post'])
+@jwt_required()
 def receive_data():
     payload = request.get_json()
     try:
@@ -126,6 +129,7 @@ def receive_data():
 
 
 @app.route('/upload-gcode', methods=['POST'])
+@jwt_required(required_roles=['admin'], min_clearance=2)
 def upload_gcode():
     token = request.headers.get("Authorization")
     if token and token.startswith("Bearer "):
@@ -206,6 +210,7 @@ def upload_gcode():
         return jsonify({"message": "Invalid token"}), 403
 
 @app.route('/store-metadata-bc', methods = ['POST'])
+@jwt_required() 
 def store_metadata(transaction_id, file_hash, owner):
     url = f"http://localhost:3000/store_metadata"
     payload = {
@@ -224,6 +229,7 @@ def store_metadata(transaction_id, file_hash, owner):
 
 
 @app.route('/send-gcode', methods=['POST'])
+@jwt_required(required_roles=['admin'], min_clearance=2)
 def send_gcode():
     token = request.headers.get("Authorization", "")[7:]
     try:

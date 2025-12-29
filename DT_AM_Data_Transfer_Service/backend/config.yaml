@@ -1,4 +1,4 @@
-protocol: "http"   # switch to mqtt, amqp, coap etc.
+protocol: "mqtt"   # switch to mqtt, amqp, coap etc.
 
 # HTTP configuration
 http:
@@ -6,11 +6,15 @@ http:
 
 # MQTT configuration
 mqtt:
-  broker: "mqtt-broker"    # or "mqtt-broker" if running inside Docker Compose
-  port: 9883
-  topic: "test/topic"
-  qos: 1
-  retain: false
+  "broker": "mqtt-broker-dev"
+  "port": 1883
+  "topic": "dt/am/data"
+  "client_id": "dt_service"
+  "qos": 1
+  "keepalive": 60
+  "username": null
+  "password": null
+  "use_tls": false
 
 coap:
   send_endpoint: "coap://localhost:5684/am/commands"

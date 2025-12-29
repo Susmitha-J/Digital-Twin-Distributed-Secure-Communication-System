@@ -2,34 +2,40 @@
 import asyncio
 import aiocoap
 import aiocoap.resource as resource
-from .base import CommsAdapter
-from flask import jsonify
+
+from base import CommsAdapter
+
 
 class CoAPAdapter(CommsAdapter):
     def __init__(self, endpoint=None, listen_port=None, receive_resource=None):
         """
-        :param endpoint: The CoAP URI to send to, e.g. 'coap://localhost:5683/some/resource'
+        :param endpoint: The CoAP URI to send to, e.g. 'coap://localhost:5683/dt/sensordata'
         :param listen_port: Port for the server to listen on, e.g. 5683 (int)
         :param receive_resource: Path for resource to listen for POSTs, e.g., '/dt/sensordata'
         """
-        self.endpoint = endpoint 
+        self.endpoint = endpoint
         self.listen_port = listen_port
         self.receive_resource = receive_resource
         print(f"CoAPAdapter initialized with endpoint: {self.endpoint}")
 
+    # ------------------------------------------------------------------ #
+    # SEND
+    # ------------------------------------------------------------------ #
+
     def send(self, data: dict) -> dict:
-        """Send data via CoAP POST. Data can contain a 'file', 'command', or 'sensor' key."""
+        """Send data via CoAP POST. Returns a simple result dict."""
+        if not self.endpoint:
+            raise ValueError("CoAPAdapter.send called without endpoint set")
         print(f"CoAPAdapter sending data to {self.endpoint}")
         return asyncio.run(self._async_send(data))
-        
 
-    async def _async_send(self, data: dict):
+    async def _async_send(self, data: dict) -> dict:
         print(f"CoAPAdapter _async_send with data keys: {list(data.keys())}")
         context = await aiocoap.Context.create_client_context()
-        # Encode payload for example as bytes
-        # Detect what kind of data is being sent for clarity
+
+        # Build payload
         if "file" in data and hasattr(data["file"], "read"):
-            payload = data["file"].read() if data["file"] else b''
+            payload = data["file"].read() if data["file"] else b""
         elif "file" in data and isinstance(data["file"], bytes):
             payload = data["file"]
         elif "command" in data:
@@ -41,49 +47,64 @@ class CoAPAdapter(CommsAdapter):
 
         print(f"CoAPAdapter payload size: {len(payload)} bytes")
 
-        request = aiocoap.Message(code=aiocoap.POST, uri=self.endpoint, payload=payload)
+        request = aiocoap.Message(
+            code=aiocoap.POST,
+            uri=self.endpoint,
+            payload=payload,
+        )
+
         print("Sending CoAP request...")
         response = await context.request(request).response
-        print(f"CoAP send response: {response.code.is_successful()} {response.code} {response.payload.decode(errors='ignore')}")
-        if response.code.is_successful():
-            
-            response_dict = {
-                "message": "Success",
-                "code": "2.04 Changed",
-                "payload": "OK"
-            }
-            # To send HTTP 200 (OK) in the result:
-            return jsonify(response_dict), 200
-        else:
-            response_dict = {
-                "message": "Failed",
-                "code": str(response.code),
-                "payload": response.payload.decode(errors='ignore')
-            }
-            # To send HTTP 500 (Internal Server Error) in the result:
-            return jsonify(response_dict), 500
+        text_payload = response.payload.decode(errors="ignore")
+        print(
+            f"CoAP send response: "
+            f"success={response.code.is_successful()} "
+            f"code={response.code} "
+            f"payload='{text_payload}'"
+        )
+
+        return {
+            "success": bool(response.code.is_successful()),
+            "code": str(response.code),
+            "payload": text_payload,
+        }
+
+    # ------------------------------------------------------------------ #
+    # RECEIVE
+    # ------------------------------------------------------------------ #
 
     def receive(self, callback=None):
         """
         Receive incoming POSTs. The callback(payload: bytes) will be called on each message.
-        Runs the CoAP server forever. Use from a separate process/thread!
+        Runs the CoAP server forever. Use from a separate process or terminal.
         """
+        if not self.listen_port or not self.receive_resource:
+            raise ValueError("CoAPAdapter.receive requires listen_port and receive_resource")
+
         async def _run_server():
             class GenericReceiver(resource.Resource):
-                async def render_post(self, request):
-                    print(f"CoAP receive: {request.payload.decode(errors='ignore')}")
+                async def render_post(inner_self, request):
+                    msg = request.payload.decode(errors="ignore")
+                    print(f"CoAP receive raw payload: {msg}")
                     if callback:
                         callback(request.payload)
                     return aiocoap.Message(payload=b"OK")
 
             root = resource.Site()
-            # Strip leading slash from resource path for add_resource
-            resource_path = [p for p in self.receive_resource.strip('/').split('/') if p]
+            resource_path = [p for p in self.receive_resource.strip("/").split("/") if p]
             root.add_resource(resource_path, GenericReceiver())
-            print(f"CoAP server listening on port {self.listen_port}, resource: {self.receive_resource}")
-            await aiocoap.Context.create_server_context(root, bind=('localhost', self.listen_port))
-            await asyncio.get_event_loop().create_future()  # Run forever
+
+            print(
+                f"CoAP server listening on port {self.listen_port}, "
+                f"resource: {self.receive_resource}"
+            )
+
+            await aiocoap.Context.create_server_context(
+                root, bind=("localhost", self.listen_port)
+            )
+
+            # Run forever
+            await asyncio.get_event_loop().create_future()
+
         print("Starting CoAP server...")
         asyncio.run(_run_server())
-
-

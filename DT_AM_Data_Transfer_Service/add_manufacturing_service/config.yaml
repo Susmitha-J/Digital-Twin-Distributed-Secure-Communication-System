@@ -1,0 +1,18 @@
+protocol:
+  mqtt:
+    from_dt:
+      broker: mqtt-broker-dev
+      port: 1883
+      topic: dt/am/data
+
+    to_dt:
+      broker: mqtt-broker-dev
+      port: 1883
+      topic: am/dt/data
+
+  http:
+    from_dt:
+      endpoint: http://dt-service:5001/dt/some-endpoint
+
+    to_dt:
+      endpoint: http://am-service:5002/am/some-endpoint

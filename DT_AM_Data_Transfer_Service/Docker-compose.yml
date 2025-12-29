@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: iam-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"      # optional; useful for debugging from host
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: iam-redis
+    restart: unless-stopped
+    # Redis inside container listens on 6379
+    ports:
+      - "6379:6379"        # host 6379 -> container 6379
+
+  iam:
+    build:
+      context: ./iam_service
+    container_name: iam-service
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      # IAM will talk to Mongo by service name "mongo"
+      IAM_MONGO_URI: mongodb://mongo:27017/IAM
+
+      # JWT config
+      JWT_SECRET: digitaltwin25
+      JWT_EXP_HOURS: "1"
+
+      # Flask-Limiter storage in Redis DB 1
+      RATE_LIMIT_STORAGE_URI: redis://redis:6379/1
+
+      # Optional: override zone subnets for location mapping
+      ZONE_SUBNETS_JSON: '{"plant_A":["172.21.0.1", "192.168.4.33"],"plant_B":["10.0.1.0/24"],"remote":["0.0.0.0/0"]}'
+    ports:
+      - "5003:5003"        # expose IAM to host on port 5000
+
+volumes:
+  mongo_data:

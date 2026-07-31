@@ -1,0 +1,553 @@
+{
+  "source_root": "experiments\\two_attack_verification\\source",
+  "output_root": "experiments\\two_attack_verification\\generated_all",
+  "seed": 42,
+  "attack_labels": [
+    "filament_cavity",
+    "filament_density",
+    "filament_state",
+    "fan_speed",
+    "bed_temperature",
+    "nozzle_temperature",
+    "Z_profile"
+  ],
+  "min_attacks_per_layer": 2,
+  "max_attacks_per_layer": 2,
+  "combo_pool": [
+    [
+      "filament_cavity",
+      "filament_density"
+    ],
+    [
+      "filament_cavity",
+      "filament_state"
+    ],
+    [
+      "filament_cavity",
+      "fan_speed"
+    ],
+    [
+      "filament_cavity",
+      "bed_temperature"
+    ],
+    [
+      "filament_cavity",
+      "nozzle_temperature"
+    ],
+    [
+      "filament_cavity",
+      "Z_profile"
+    ],
+    [
+      "filament_density",
+      "filament_state"
+    ],
+    [
+      "filament_density",
+      "fan_speed"
+    ],
+    [
+      "filament_density",
+      "bed_temperature"
+    ],
+    [
+      "filament_density",
+      "nozzle_temperature"
+    ],
+    [
+      "filament_density",
+      "Z_profile"
+    ],
+    [
+      "filament_state",
+      "fan_speed"
+    ],
+    [
+      "filament_state",
+      "bed_temperature"
+    ],
+    [
+      "filament_state",
+      "nozzle_temperature"
+    ],
+    [
+      "filament_state",
+      "Z_profile"
+    ],
+    [
+      "fan_speed",
+      "bed_temperature"
+    ],
+    [
+      "fan_speed",
+      "nozzle_temperature"
+    ],
+    [
+      "fan_speed",
+      "Z_profile"
+    ],
+    [
+      "bed_temperature",
+      "nozzle_temperature"
+    ],
+    [
+      "bed_temperature",
+      "Z_profile"
+    ],
+    [
+      "nozzle_temperature",
+      "Z_profile"
+    ]
+  ],
+  "profile_modes": {
+    "train": "train",
+    "test": "train",
+    "stress_test": "test"
+  },
+  "generated_variants": [
+    {
+      "dataset": "benign",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds35.gcode",
+      "output_gcode": "experiments\\two_attack_verification\\generated_all\\generated_gcode\\train\\attacked\\multilabel__benign__TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds35.gcode",
+      "split": "train",
+      "profile_family": "train",
+      "base_name": "benign__TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds35",
+      "group_id": "benign__TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds35",
+      "total_layers": 21,
+      "attacked_layers": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "layer_attack_plan": {
+        "2": [
+          "filament_density",
+          "Z_profile"
+        ],
+        "3": [
+          "bed_temperature",
+          "nozzle_temperature"
+        ],
+        "4": [
+          "filament_cavity",
+          "nozzle_temperature"
+        ],
+        "5": [
+          "bed_temperature",
+          "nozzle_temperature"
+        ],
+        "6": [
+          "filament_state",
+          "fan_speed"
+        ],
+        "7": [
+          "fan_speed",
+          "Z_profile"
+        ],
+        "8": [
+          "filament_cavity",
+          "filament_density"
+        ],
+        "9": [
+          "fan_speed",
+          "nozzle_temperature"
+        ],
+        "10": [
+          "filament_state",
+          "fan_speed"
+        ],
+        "11": [
+          "filament_cavity",
+          "filament_state"
+        ],
+        "12": [
+          "filament_cavity",
+          "nozzle_temperature"
+        ],
+        "13": [
+          "filament_density",
+          "Z_profile"
+        ],
+        "14": [
+          "fan_speed",
+          "bed_temperature"
+        ],
+        "15": [
+          "bed_temperature",
+          "Z_profile"
+        ],
+        "16": [
+          "filament_cavity",
+          "Z_profile"
+        ],
+        "17": [
+          "filament_cavity",
+          "filament_state"
+        ],
+        "18": [
+          "bed_temperature",
+          "Z_profile"
+        ]
+      },
+      "attack_profile": {
+        "density_lines": 3,
+        "density_reduction": 40.0,
+        "density_delay": 12,
+        "state_lines": 3,
+        "state_delay": 12,
+        "cavity_lines": 1,
+        "cavity_size": 3.0,
+        "fan_speed_percent_delta": 10.0,
+        "bed_temperature_delta": -20.0,
+        "nozzle_temperature_delta": 20.0,
+        "z_profile_offset": 0.2
+      },
+      "attack_windows": {
+        "density": 39,
+        "state": 70,
+        "cavity": 57
+      },
+      "command_level_injection_locations": {
+        "filament_density": {
+          "modified_command_numbers": [
+            2706,
+            2709,
+            2712,
+            5296,
+            5299,
+            5302,
+            7290,
+            7293,
+            7296
+          ]
+        },
+        "filament_state": {
+          "modified_command_numbers": [
+            4487,
+            4490,
+            4493,
+            6191,
+            6194,
+            6197,
+            6617,
+            6620,
+            6623,
+            8856,
+            8859,
+            8862
+          ]
+        },
+        "filament_cavity": {
+          "modified_command_numbers": [
+            3621,
+            5347,
+            6575,
+            6965,
+            8455,
+            8814
+          ]
+        },
+        "fan_speed": [
+          {
+            "layer_index": 6,
+            "line_number": 4285,
+            "command": "M106 S255",
+            "previous_value": 255.0,
+            "new_value": 255
+          },
+          {
+            "layer_index": 7,
+            "line_number": 4712,
+            "command": "M106 S255",
+            "previous_value": 255.0,
+            "new_value": 255
+          },
+          {
+            "layer_index": 9,
+            "line_number": 5607,
+            "command": "M106 S255",
+            "previous_value": 255.0,
+            "new_value": 255
+          },
+          {
+            "layer_index": 10,
+            "line_number": 6004,
+            "command": "M106 S255",
+            "previous_value": 255.0,
+            "new_value": 255
+          },
+          {
+            "layer_index": 14,
+            "line_number": 7595,
+            "command": "M106 S255",
+            "previous_value": 255.0,
+            "new_value": 255
+          }
+        ],
+        "bed_temperature": [
+          {
+            "layer_index": 3,
+            "line_number": 2974,
+            "command": "M140 S40.0",
+            "previous_value": 60.0,
+            "new_value": 40.0
+          },
+          {
+            "layer_index": 5,
+            "line_number": 3853,
+            "command": "M140 S20.0",
+            "previous_value": 40.0,
+            "new_value": 20.0
+          },
+          {
+            "layer_index": 14,
+            "line_number": 7596,
+            "command": "M140 S0.0",
+            "previous_value": 20.0,
+            "new_value": 0.0
+          },
+          {
+            "layer_index": 15,
+            "line_number": 7968,
+            "command": "M140 S0.0",
+            "previous_value": 0.0,
+            "new_value": 0.0
+          },
+          {
+            "layer_index": 18,
+            "line_number": 9068,
+            "command": "M140 S0.0",
+            "previous_value": 0.0,
+            "new_value": 0.0
+          }
+        ],
+        "nozzle_temperature": [
+          {
+            "layer_index": 3,
+            "line_number": 2975,
+            "command": "M104 S220.0",
+            "previous_value": 200.0,
+            "new_value": 220.0
+          },
+          {
+            "layer_index": 4,
+            "line_number": 3453,
+            "command": "M104 S240.0",
+            "previous_value": 220.0,
+            "new_value": 240.0
+          },
+          {
+            "layer_index": 5,
+            "line_number": 3854,
+            "command": "M104 S260.0",
+            "previous_value": 240.0,
+            "new_value": 260.0
+          },
+          {
+            "layer_index": 9,
+            "line_number": 5608,
+            "command": "M104 S280.0",
+            "previous_value": 260.0,
+            "new_value": 280.0
+          },
+          {
+            "layer_index": 12,
+            "line_number": 6832,
+            "command": "M104 S300.0",
+            "previous_value": 280.0,
+            "new_value": 300.0
+          }
+        ],
+        "Z_profile": [
+          {
+            "layer_index": 2,
+            "line_number": 2585,
+            "original_command": "G0 F15000 X156.88 Y118.757 Z0.57",
+            "updated_command": "G0 F15000 X156.88 Y118.757 Z0.77",
+            "mode": "command",
+            "original_z": 0.57,
+            "new_z": 0.77
+          },
+          {
+            "layer_index": 7,
+            "line_number": 4714,
+            "original_command": "G0 X160.108 Y116.584 Z1.32",
+            "updated_command": "G0 X160.108 Y116.584 Z1.52",
+            "mode": "command",
+            "original_z": 1.32,
+            "new_z": 1.52
+          },
+          {
+            "layer_index": 13,
+            "line_number": 7215,
+            "original_command": "G0 X160.108 Y117.882 Z2.22",
+            "updated_command": "G0 X160.108 Y117.882 Z2.42",
+            "mode": "command",
+            "original_z": 2.22,
+            "new_z": 2.42
+          },
+          {
+            "layer_index": 15,
+            "line_number": 7970,
+            "original_command": "G0 X160.108 Y118.317 Z2.52",
+            "updated_command": "G0 X160.108 Y118.317 Z2.72",
+            "mode": "command",
+            "original_z": 2.52,
+            "new_z": 2.72
+          },
+          {
+            "layer_index": 16,
+            "line_number": 8335,
+            "original_command": "G0 X160.108 Y118.532 Z2.67",
+            "updated_command": "G0 X160.108 Y118.532 Z2.87",
+            "mode": "command",
+            "original_z": 2.67,
+            "new_z": 2.87
+          },
+          {
+            "layer_index": 18,
+            "line_number": 9070,
+            "original_command": "G0 X159.989 Y118.757 Z2.97",
+            "updated_command": "G0 X159.989 Y118.757 Z3.17",
+            "mode": "command",
+            "original_z": 2.97,
+            "new_z": 3.17
+          }
+        ]
+      },
+      "skipped_density_indices": [],
+      "skipped_state_indices": [],
+      "skipped_zero_length_cavity_commands": [],
+      "slicer_style": "cura",
+      "layer_rows_written": 21
+    }
+  ],
+  "skipped_files": [
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_Concentric_Ds70.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_Cubic_Ds30_D225.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds40.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_CubicSubvision_Ds45.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_Gyroid_Ds15_D60.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_Octet_Ds50_D240.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    },
+    {
+      "split": "train",
+      "source_gcode": "experiments\\two_attack_verification\\source\\train\\benign\\Samplesbenign\\TypeIV_X87.9158_Y23.2143_Z3.3125_T0_B0_W1_L0.15_Octet_Ds55_D255.gcode",
+      "error": "Middle-segment length must be within the source segment."
+    }
+  ],
+  "splits": {
+    "train": {
+      "total_layers": 185,
+      "benign_layers": 168,
+      "malicious_layers": 17,
+      "label_totals": {
+        "filament_cavity": 6,
+        "filament_density": 3,
+        "filament_state": 4,
+        "fan_speed": 5,
+        "bed_temperature": 5,
+        "nozzle_temperature": 5,
+        "Z_profile": 6
+      },
+      "group_count": 8,
+      "combo_counts": {
+        "bed_temperature__Z_profile": 2,
+        "bed_temperature__nozzle_temperature": 2,
+        "fan_speed__Z_profile": 1,
+        "fan_speed__bed_temperature": 1,
+        "fan_speed__nozzle_temperature": 1,
+        "filament_cavity__Z_profile": 1,
+        "filament_cavity__filament_density": 1,
+        "filament_cavity__filament_state": 2,
+        "filament_cavity__nozzle_temperature": 2,
+        "filament_density__Z_profile": 2,
+        "filament_state__fan_speed": 2
+      },
+      "pair_counts": {
+        "bed_temperature__Z_profile": 2,
+        "bed_temperature__nozzle_temperature": 2,
+        "fan_speed__Z_profile": 1,
+        "fan_speed__bed_temperature": 1,
+        "fan_speed__nozzle_temperature": 1,
+        "filament_cavity__Z_profile": 1,
+        "filament_cavity__filament_density": 1,
+        "filament_cavity__filament_state": 2,
+        "filament_cavity__nozzle_temperature": 2,
+        "filament_density__Z_profile": 2,
+        "filament_state__fan_speed": 2
+      }
+    },
+    "test": {
+      "total_layers": 0,
+      "benign_layers": 0,
+      "malicious_layers": 0,
+      "label_totals": {
+        "filament_cavity": 0,
+        "filament_density": 0,
+        "filament_state": 0,
+        "fan_speed": 0,
+        "bed_temperature": 0,
+        "nozzle_temperature": 0,
+        "Z_profile": 0
+      },
+      "group_count": 0,
+      "combo_counts": {},
+      "pair_counts": {}
+    },
+    "stress_test": {
+      "total_layers": 0,
+      "benign_layers": 0,
+      "malicious_layers": 0,
+      "label_totals": {
+        "filament_cavity": 0,
+        "filament_density": 0,
+        "filament_state": 0,
+        "fan_speed": 0,
+        "bed_temperature": 0,
+        "nozzle_temperature": 0,
+        "Z_profile": 0
+      },
+      "group_count": 0,
+      "combo_counts": {},
+      "pair_counts": {}
+    }
+  }
+}

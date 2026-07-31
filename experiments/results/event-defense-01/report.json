@@ -1,0 +1,250 @@
+{
+  "experiment_id": "event-defense-01",
+  "configuration": {
+    "benign_dir": "experiments\\data\\raw-gcode\\benign",
+    "malicious_dir": "experiments\\data\\raw-gcode\\malicious",
+    "backend_url": "http://localhost:5000",
+    "username": "DT_User",
+    "password": "[REDACTED]",
+    "token": null,
+    "material": "PLA",
+    "repetitions": 3,
+    "max_files": 5,
+    "concurrency": 5,
+    "timeout": 900,
+    "poll_interval": 0.5,
+    "tamper": true,
+    "experiment_id": "event-defense-01",
+    "output_dir": "experiments\\results\\event-defense-01"
+  },
+  "wall_seconds": 80.75967699999455,
+  "submitted_gcodes": 21,
+  "throughput_gcodes_per_second": 0.2600307576762772,
+  "delivered_to_am": 0,
+  "malicious_rejected": 0,
+  "failures": 21,
+  "end_to_end_latency_ms": {
+    "count": 0,
+    "min": null,
+    "mean": null,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null
+  },
+  "stage_latency_ms": {
+    "analysis_queue_wait_ms": {
+      "count": 0,
+      "min": null,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "dt_processing_ms": {
+      "count": 0,
+      "min": null,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "am_queue_wait_ms": {
+      "count": 0,
+      "min": null,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "am_processing_ms": {
+      "count": 0,
+      "min": null,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    }
+  },
+  "anomaly_confusion_matrix": {
+    "tp": 0,
+    "fn": 12,
+    "fp": 0,
+    "tn": 9
+  },
+  "tamper_test": null,
+  "results": [
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Grid_Ds70_D45.gcode",
+      "expected_malicious": false,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+      "end_to_end_latency_ms": 64388.412299973425
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Grid_Ds70_D45.gcode",
+      "expected_malicious": false,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+      "end_to_end_latency_ms": 64389.2601999687
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Triangles_Ds90_D120.gcode",
+      "expected_malicious": false,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+      "end_to_end_latency_ms": 64388.66939995205
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Grid_Ds70_D45.gcode",
+      "expected_malicious": false,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+      "end_to_end_latency_ms": 64390.279399987776
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Triangles_Ds90_D120.gcode",
+      "expected_malicious": false,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+      "end_to_end_latency_ms": 64389.71529999981
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_Triangles_Ds90_D120.gcode",
+      "expected_malicious": false,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228C230>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4081.5849999780767
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\bed_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds18_D75.gcode",
+      "expected_malicious": true,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E720>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4110.768700018525
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_TriHexagon_Ds100_D150.gcode",
+      "expected_malicious": false,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228F9E0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4112.567799980752
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_TriHexagon_Ds100_D150.gcode",
+      "expected_malicious": false,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228C710>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4113.0089000216685
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\benign\\TypeIV_X115.8511_Y19.3085_Z2.2153_T0_B0_W1_L0.1_TriHexagon_Ds100_D150.gcode",
+      "expected_malicious": false,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228FA10>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4113.319500000216
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\bed_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds18_D75.gcode",
+      "expected_malicious": true,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E000>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4102.709600003436
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\bed_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds18_D75.gcode",
+      "expected_malicious": true,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228EFF0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4087.885799992364
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\fan_speed_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds100_D60.gcode",
+      "expected_malicious": true,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000218022BC290>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4101.114699966274
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\fan_speed_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds100_D60.gcode",
+      "expected_malicious": true,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E6F0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4101.371700002346
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\fan_speed_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds100_D60.gcode",
+      "expected_malicious": true,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000218022BD040>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4102.800799999386
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\nozzle_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds22_D90.gcode",
+      "expected_malicious": true,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228D310>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4063.5087999980897
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\nozzle_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds22_D90.gcode",
+      "expected_malicious": true,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x00000218022BCB60>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4095.310700009577
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\nozzle_temperature_Bar_X52.3786_Y5.2379_Z3.4919_T0_B0_W1_L0.2_Lines_Ds22_D90.gcode",
+      "expected_malicious": true,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228EF30>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4064.933000016026
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\Z_profile_DS638_X115_Y19_Z4.07_T0_B0_W1_L0.2_Lines_Ds100_D45.gcode",
+      "expected_malicious": true,
+      "iteration": 0,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E330>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4080.7430000277236
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\Z_profile_DS638_X115_Y19_Z4.07_T0_B0_W1_L0.2_Lines_Ds100_D45.gcode",
+      "expected_malicious": true,
+      "iteration": 1,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E720>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4079.2024999973364
+    },
+    {
+      "source_path": "experiments\\data\\raw-gcode\\malicious\\Z_profile_DS638_X115_Y19_Z4.07_T0_B0_W1_L0.2_Lines_Ds100_D45.gcode",
+      "expected_malicious": true,
+      "iteration": 2,
+      "outcome": "runner_failure",
+      "error": "HTTPConnectionPool(host='localhost', port=5000): Max retries exceeded with url: /events/gcodes (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002180228E120>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "end_to_end_latency_ms": 4104.24640000565
+    }
+  ]
+}

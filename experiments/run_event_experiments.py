@@ -148,8 +148,13 @@ class EventRunner:
             field: latency_summary([row[field] for row in results if row.get(field) is not None])
             for field in ("analysis_queue_wait_ms", "dt_processing_ms", "am_queue_wait_ms", "am_processing_ms")
         }
+        configuration = vars(self.args).copy()
+        if configuration.get("password"):
+            configuration["password"] = "[REDACTED]"
+        if configuration.get("token"):
+            configuration["token"] = "[REDACTED]"
         return {
-            "experiment_id": self.experiment_id, "configuration": vars(self.args),
+            "experiment_id": self.experiment_id, "configuration": configuration,
             "wall_seconds": wall_seconds, "submitted_gcodes": len(results),
             "throughput_gcodes_per_second": len(results) / wall_seconds if wall_seconds else None,
             "delivered_to_am": len(delivered), "malicious_rejected": sum(r["outcome"] == "rejected_malicious" for r in results),

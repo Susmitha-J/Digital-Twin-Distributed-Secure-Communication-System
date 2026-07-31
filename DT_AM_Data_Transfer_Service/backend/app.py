@@ -11,9 +11,11 @@ import hashlib
 import uuid
 import time
 import requests
+from pathlib import Path
 from comms_adapter import load_adapter
 from iam_service.security import jwt_required
 from observability import record_event, experiment_summary
+from eventing import get_job, publish, set_job
 
 load_dotenv()
 
@@ -42,6 +44,12 @@ BC_VERIFY_URL = os.getenv(
 )
 ANOMALY_SERVICE_URL = os.getenv("ANOMALY_SERVICE_URL", "http://localhost:5004/analyze")
 ANOMALY_REQUIRED = os.getenv("ANOMALY_REQUIRED", "false").lower() in ("1", "true", "yes")
+EVENT_STAGING_DIR = Path(os.getenv(
+    "EVENT_STAGING_DIR", Path(__file__).resolve().parents[1] / "event_staging"
+))
+ANALYSIS_QUEUE = os.getenv("DT_ANALYSIS_QUEUE", "gcode.analysis.requested")
+AM_QUEUE = os.getenv("AM_DELIVERY_QUEUE", "gcode.ready.for.am")
+EVENT_STAGING_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def analyze_gcode_before_upload(filename, content, request_id, experiment_id=None):
@@ -157,7 +165,9 @@ def get_gcode_files():
         data = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
 
         # Optional: limit data based on role or clearance if needed
-        files_cursor = gcode_files.find({}, {"_id": 0})  # Exclude MongoDB _id field
+        files_cursor = gcode_files.find(
+            {}, {"_id": 0, "anomaly_analysis.layers": 0}
+        ).sort("upload_date", -1)
         files = list(files_cursor)
 
         return jsonify({"gcodes": files}), 200
@@ -212,6 +222,19 @@ def upload_gcode():
             file.filename, original_content, request_id, experiment_id
         )
         if anomaly_analysis.get("anomalous"):
+            gcode_files.insert_one({
+                "filename": file.filename,
+                "user": data["username"],
+                "role": data["role"],
+                "clearance_level": data["clearance_level"],
+                "material": material,
+                "upload_date": datetime.datetime.now(datetime.timezone.utc),
+                "status": "rejected_malicious",
+                "anomaly_analysis": anomaly_analysis,
+                "analysis_request_id": request_id,
+                "analysis_logged_at": datetime.datetime.now(datetime.timezone.utc),
+                "payload_stored": False,
+            })
             return jsonify({
                 "message": "G-code rejected because anomalies were detected",
                 "stage": stage,
@@ -314,6 +337,7 @@ def upload_gcode():
                     "encryption_format": "cpabe-bundle-v1" if CPABE_BUNDLE_FLOW else "legacy-json",
                     "anomaly_analysis": anomaly_analysis,
                     "analysis_request_id": request_id,
+                    "analysis_logged_at": datetime.datetime.now(datetime.timezone.utc),
                     "material": material,
                     "manufacturing_metadata": {
                         "material": material,
@@ -356,6 +380,115 @@ def upload_gcode():
             "stage": stage,
             "error": str(exc),
         }), 500
+
+
+@app.route('/events/gcodes', methods=['POST'])
+@jwt_required(required_roles=['admin'], min_clearance=2)
+def enqueue_gcode():
+    """Stage a G-code and return immediately; processing continues through RabbitMQ."""
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "file is required"}), 400
+    if Path(uploaded.filename).suffix.lower() not in {".gcode", ".gco"}:
+        return jsonify({"error": "only G-code files are accepted"}), 400
+
+    job_id = str(uuid.uuid4())
+    request_id = str(uuid.uuid4())
+    experiment_id = request.headers.get("X-Experiment-ID") or request.form.get("experiment_id")
+    safe_name = f"{job_id}.gcode"
+    staged_path = EVENT_STAGING_DIR / safe_name
+    uploaded.save(staged_path)
+    state = set_job(
+        job_id,
+        status="queued_for_analysis",
+        terminal=False,
+        request_id=request_id,
+        experiment_id=experiment_id,
+        filename=uploaded.filename,
+        byte_count=staged_path.stat().st_size,
+        submitted_at=time.time(),
+    )
+    try:
+        publish(ANALYSIS_QUEUE, {
+            "event_id": str(uuid.uuid4()),
+            "event_type": "gcode.analysis.requested",
+            "job_id": job_id,
+            "request_id": request_id,
+            "experiment_id": experiment_id,
+            "filename": uploaded.filename,
+            "staged_path": str(staged_path.resolve()),
+            "material": request.form.get("material", "PLA"),
+            "attempt": 1,
+        })
+    except Exception:
+        staged_path.unlink(missing_ok=True)
+        set_job(job_id, status="queue_publish_failed", terminal=True, completed_at=time.time())
+        raise
+    record_event("backend", "event_enqueue", "success", experiment_id=experiment_id,
+                 request_id=job_id, byte_count=state["byte_count"],
+                 details={"queue": ANALYSIS_QUEUE, "filename": uploaded.filename})
+    return jsonify(state), 202
+
+
+@app.route('/events/jobs/<job_id>', methods=['GET'])
+@jwt_required(required_roles=['admin'])
+def event_job_status(job_id):
+    state = get_job(job_id)
+    return (jsonify(state), 200) if state else (jsonify({"error": "job not found"}), 404)
+
+
+@app.route('/events/jobs/<job_id>/tamper', methods=['POST'])
+@jwt_required(required_roles=['admin'], min_clearance=2)
+def enqueue_tamper(job_id):
+    source = get_job(job_id)
+    required = ("transaction_id", "file_hash", "data_id")
+    if not source or any(not source.get(key) for key in required):
+        return jsonify({"error": "the source job has no deliverable encrypted object"}), 409
+    tamper_job_id = str(uuid.uuid4())
+    state = set_job(
+        tamper_job_id,
+        status="queued_tamper_test",
+        terminal=False,
+        experiment_id=source.get("experiment_id"),
+        source_job_id=job_id,
+        submitted_at=time.time(),
+    )
+    publish(AM_QUEUE, {
+        "event_id": str(uuid.uuid4()), "event_type": "gcode.tamper.test",
+        "job_id": tamper_job_id, "request_id": str(uuid.uuid4()),
+        "experiment_id": source.get("experiment_id"), "filename": source.get("filename"),
+        "sender": source.get("owner", "DT_User"), "owner": source.get("owner", "DT_User"),
+        "attempt": 1, "tamper": True,
+        **{key: source[key] for key in required},
+    })
+    return jsonify(state), 202
+
+
+@app.route('/gcodes/<path:filename>/analysis', methods=['GET'])
+@jwt_required()
+def get_gcode_analysis(filename):
+    document = gcode_files.find_one(
+        {"filename": filename}, sort=[("upload_date", -1)]
+    )
+    if not document:
+        return jsonify({"message": "G-code file not found"}), 404
+    analysis = document.get("anomaly_analysis")
+    if not analysis:
+        return jsonify({
+            "filename": filename,
+            "status": "not_analyzed",
+            "message": "No anomaly analysis is stored for this upload",
+        }), 404
+    return jsonify({
+        "filename": filename,
+        "transaction_id": document.get("tx_id"),
+        "request_id": document.get("analysis_request_id"),
+        "file_hash": document.get("file_hash"),
+        "material": document.get("material"),
+        "uploaded_by": document.get("user"),
+        "upload_date": document.get("upload_date"),
+        "analysis": analysis,
+    }), 200
 
 def store_metadata_on_blockchain(transaction_id, file_hash, owner):
     payload = {
@@ -467,6 +600,11 @@ def send_gcode():
         )
         if not gcode_metadata:
             return jsonify({"message": "File not found"}), 404
+        if gcode_metadata.get("status") == "rejected_malicious":
+            return jsonify({
+                "message": "G-code was rejected by anomaly analysis and cannot be sent",
+                "anomaly_analysis": gcode_metadata.get("anomaly_analysis"),
+            }), 422
 
         file_hash = gcode_metadata['file_hash']
         stage_started = time.perf_counter()
@@ -526,6 +664,9 @@ def get_experiment_summary(experiment_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0", port=5000,
+        debug=os.getenv("FLASK_DEBUG", "false").lower() in {"1", "true", "yes"},
+    )
 
 

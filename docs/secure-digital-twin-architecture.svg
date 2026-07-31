@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Secure Digital Twin G-code Transfer Architecture</title>
+  <desc id="desc">Layered architecture showing user access, Digital Twin processing, shared security and persistence services, and Additive Manufacturing verification.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f7f9fc}.zone{fill:#fff;stroke:#cbd5e1;stroke-width:2}.zoneTitle{font:700 18px Arial;fill:#334155}.title{font:700 30px Arial;fill:#0f172a}.subtitle{font:15px Arial;fill:#64748b}.box{stroke-width:2;rx:12}.head{font:700 16px Arial;fill:#0f172a}.body{font:13px Arial;fill:#475569}.small{font:12px Arial;fill:#475569}.edge{fill:none;stroke:#475569;stroke-width:2.5;marker-end:url(#arrow)}.return{fill:none;stroke:#2563eb;stroke-width:2.5;stroke-dasharray:7 5;marker-end:url(#arrowBlue)}.secure{fill:none;stroke:#7c3aed;stroke-width:2.5;marker-end:url(#arrowPurple)}.label{font:12px Arial;fill:#334155;paint-order:stroke;stroke:#f7f9fc;stroke-width:5px;stroke-linejoin:round}.num{fill:#0f172a}.numText{font:700 12px Arial;fill:#fff;text-anchor:middle;dominant-baseline:middle}.db{fill:#f8fafc;stroke:#64748b;stroke-width:2}.legend{font:12px Arial;fill:#475569}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".12"/></filter>
+  </defs>
+
+  <rect class="bg" width="1600" height="1000"/>
+  <text class="title" x="60" y="55">Secure Digital Twin G-code Transfer &amp; Anomaly Detection</text>
+  <text class="subtitle" x="60" y="82">Identity • pre-encryption ML gate • CP-ABE + AES-GCM • IPFS storage • Fabric provenance • AM-side verification</text>
+
+  <!-- Trust zones -->
+  <rect class="zone" x="45" y="115" width="250" height="765" rx="18"/>
+  <rect class="zone" x="320" y="115" width="490" height="765" rx="18"/>
+  <rect class="zone" x="835" y="115" width="360" height="765" rx="18"/>
+  <rect class="zone" x="1220" y="115" width="335" height="765" rx="18"/>
+  <text class="zoneTitle" x="70" y="150">CLIENT / USER</text>
+  <text class="zoneTitle" x="345" y="150">DIGITAL TWIN TRUST DOMAIN</text>
+  <text class="zoneTitle" x="860" y="150">SHARED SECURITY &amp; DATA</text>
+  <text class="zoneTitle" x="1245" y="150">AM TRUST DOMAIN</text>
+
+  <!-- Client -->
+  <rect class="box" filter="url(#shadow)" x="75" y="210" width="190" height="105" fill="#e0f2fe" stroke="#0284c7"/>
+  <text class="head" x="170" y="244" text-anchor="middle">React Frontend</text>
+  <text class="body" x="170" y="269" text-anchor="middle">Login • upload • list</text>
+  <text class="body" x="170" y="289" text-anchor="middle">send G-code</text>
+  <rect class="box" filter="url(#shadow)" x="75" y="400" width="190" height="92" fill="#ecfeff" stroke="#0891b2"/>
+  <text class="head" x="170" y="434" text-anchor="middle">IAM Service :5003</text>
+  <text class="body" x="170" y="459" text-anchor="middle">JWT • roles • rate limits</text>
+
+  <!-- DT -->
+  <rect class="box" filter="url(#shadow)" x="365" y="205" width="400" height="125" fill="#dbeafe" stroke="#2563eb"/>
+  <text class="head" x="565" y="240" text-anchor="middle">Digital Twin Backend :5000</text>
+  <text class="body" x="565" y="266" text-anchor="middle">JWT enforcement • UUID transaction</text>
+  <text class="body" x="565" y="287" text-anchor="middle">workflow orchestration • audit metadata</text>
+  <text class="small" x="565" y="311" text-anchor="middle">Plaintext exists only before encryption in this domain</text>
+
+  <rect class="box" filter="url(#shadow)" x="365" y="410" width="400" height="118" fill="#dcfce7" stroke="#16a34a"/>
+  <text class="head" x="565" y="445" text-anchor="middle">Anomaly Detection Service :5004</text>
+  <text class="body" x="565" y="471" text-anchor="middle">Layer extraction • 14-feature sequences</text>
+  <text class="body" x="565" y="492" text-anchor="middle">multi-label inference • scores and labels</text>
+  <text class="small" x="565" y="514" text-anchor="middle">Reject anomaly before crypto, storage, or ledger work</text>
+
+  <rect class="box" x="365" y="630" width="400" height="90" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>
+  <text class="head" x="565" y="665" text-anchor="middle">Rejected / Operational Failure</text>
+  <text class="body" x="565" y="690" text-anchor="middle">Stop workflow and return auditable decision</text>
+
+  <!-- Shared -->
+  <rect class="box" filter="url(#shadow)" x="870" y="190" width="290" height="105" fill="#ede9fe" stroke="#7c3aed"/>
+  <text class="head" x="1015" y="225" text-anchor="middle">CP-ABE Crypto Service :5001</text>
+  <text class="body" x="1015" y="250" text-anchor="middle">AC17 policy key wrapping</text>
+  <text class="body" x="1015" y="271" text-anchor="middle">AES-GCM encrypt / decrypt bundle</text>
+
+  <g filter="url(#shadow)">
+    <path class="db" d="M890 385 C890 367 1140 367 1140 385 L1140 460 C1140 478 890 478 890 460 Z"/>
+    <ellipse class="db" cx="1015" cy="385" rx="125" ry="18"/>
+  </g>
+  <text class="head" x="1015" y="420" text-anchor="middle">MongoDB :27017</text>
+  <text class="body" x="1015" y="445" text-anchor="middle">users • metadata • keys • audit events</text>
+
+  <g filter="url(#shadow)">
+    <path class="db" d="M870 575 C870 557 1010 557 1010 575 L1010 650 C1010 668 870 668 870 650 Z" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <ellipse cx="940" cy="575" rx="70" ry="18" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  </g>
+  <text class="head" x="940" y="612" text-anchor="middle">Pinata / IPFS</text>
+  <text class="body" x="940" y="636" text-anchor="middle">encrypted bundle</text>
+  <text class="small" x="940" y="654" text-anchor="middle">content addressed</text>
+
+  <rect class="box" filter="url(#shadow)" x="1035" y="555" width="125" height="125" fill="#fef3c7" stroke="#d97706"/>
+  <text class="head" x="1098" y="590" text-anchor="middle">Fabric API</text>
+  <text class="body" x="1098" y="614" text-anchor="middle">:3000</text>
+  <text class="small" x="1098" y="640" text-anchor="middle">UUID • CID</text>
+  <text class="small" x="1098" y="658" text-anchor="middle">owner</text>
+  <rect class="box" x="925" y="740" width="180" height="72" fill="#fffbeb" stroke="#d97706"/>
+  <text class="head" x="1015" y="770" text-anchor="middle">Fabric Network</text>
+  <text class="body" x="1015" y="794" text-anchor="middle">ledger + world state</text>
+
+  <!-- AM -->
+  <rect class="box" filter="url(#shadow)" x="1255" y="205" width="265" height="145" fill="#fae8ff" stroke="#a21caf"/>
+  <text class="head" x="1388" y="240" text-anchor="middle">AM Receiver :5002</text>
+  <text class="body" x="1388" y="266" text-anchor="middle">Verify UUID • CID • owner</text>
+  <text class="body" x="1388" y="287" text-anchor="middle">compare IPFS SHA-256</text>
+  <text class="body" x="1388" y="308" text-anchor="middle">decrypt as AM_User</text>
+  <text class="body" x="1388" y="329" text-anchor="middle">verify plaintext SHA-256</text>
+  <rect class="box" filter="url(#shadow)" x="1255" y="520" width="265" height="110" fill="#dcfce7" stroke="#15803d"/>
+  <text class="head" x="1388" y="558" text-anchor="middle">Manufacturing Boundary</text>
+  <text class="body" x="1388" y="585" text-anchor="middle">Authenticated G-code</text>
+  <text class="body" x="1388" y="607" text-anchor="middle">ACCEPT / REJECT decision</text>
+
+  <!-- Flow edges -->
+  <path class="edge" d="M265 255 H365"/><text class="label" x="285" y="244">JWT + G-code</text>
+  <circle class="num" cx="315" cy="270" r="13"/><text class="numText" x="315" y="270">1</text>
+  <path class="edge" d="M170 315 V400"/><text class="label" x="181" y="360">authenticate</text>
+  <path class="edge" d="M565 330 V410"/><text class="label" x="580" y="373">plaintext analysis</text>
+  <circle class="num" cx="550" cy="370" r="13"/><text class="numText" x="550" y="370">2</text>
+  <path class="return" d="M530 410 V330"/><text class="label" x="436" y="388">scores / labels</text>
+  <path class="edge" d="M500 528 V630"/><text class="label" x="430" y="580">anomaly/error</text>
+  <path class="secure" d="M765 245 H870"/><text class="label" x="790" y="230">accepted G-code</text>
+  <circle class="num" cx="817" cy="260" r="13"/><text class="numText" x="817" y="260">3</text>
+  <path class="return" d="M870 278 H765"/><text class="label" x="780" y="302">ciphertext bundle</text>
+  <path class="edge" d="M765 300 C820 330 820 405 890 420"/><text class="label" x="774" y="372">metadata / audit</text>
+  <path class="edge" d="M720 330 C790 500 820 600 870 610"/><text class="label" x="760" y="520">store bundle → CID</text>
+  <circle class="num" cx="800" cy="548" r="13"/><text class="numText" x="800" y="548">4</text>
+  <path class="edge" d="M765 315 C870 480 970 560 1035 605"/><text class="label" x="910" y="520">StoreMetadata</text>
+  <circle class="num" cx="985" cy="548" r="13"/><text class="numText" x="985" y="548">5</text>
+  <path class="edge" d="M1098 680 L1035 740"/>
+  <path class="secure" d="M1160 242 H1255"/><text class="label" x="1172" y="226">encrypted bundle</text>
+  <path class="secure" d="M765 285 C1000 330 1110 330 1255 280"/><text class="label" x="1030" y="343">UUID + CID + owner</text>
+  <circle class="num" cx="1204" cy="300" r="13"/><text class="numText" x="1204" y="300">6</text>
+  <path class="edge" d="M1255 310 C1190 360 1170 520 1135 555"/><text class="label" x="1165" y="430">QueryMetadata</text>
+  <circle class="num" cx="1197" cy="458" r="13"/><text class="numText" x="1197" y="458">7</text>
+  <path class="edge" d="M1255 300 C1150 400 1040 520 1010 580"/><text class="label" x="1055" y="490">fetch by ledger CID</text>
+  <circle class="num" cx="1090" cy="510" r="13"/><text class="numText" x="1090" y="510">8</text>
+  <path class="secure" d="M1300 205 C1240 150 1080 145 1030 190"/><text class="label" x="1120" y="148">verified bundle → decrypt</text>
+  <circle class="num" cx="1202" cy="160" r="13"/><text class="numText" x="1202" y="160">9</text>
+  <path class="return" d="M1050 190 C1120 115 1330 125 1360 205"/><text class="label" x="1280" y="130">authorized plaintext</text>
+  <path class="edge" d="M1388 350 V520"/><text class="label" x="1404" y="435">integrity verified</text>
+  <circle class="num" cx="1373" cy="435" r="13"/><text class="numText" x="1373" y="435">10</text>
+
+  <!-- Legend -->
+  <line x1="70" y1="925" x2="125" y2="925" class="edge"/><text class="legend" x="140" y="929">request / data flow</text>
+  <line x1="310" y1="925" x2="365" y2="925" class="return"/><text class="legend" x="380" y="929">response / verified output</text>
+  <line x1="600" y1="925" x2="655" y2="925" class="secure"/><text class="legend" x="670" y="929">encrypted / cryptographic flow</text>
+  <rect x="950" y="910" width="24" height="24" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text class="legend" x="987" y="928">trust boundary</text>
+  <text class="small" x="1530" y="965" text-anchor="end">Current implementation: synchronous HTTP transport</text>
+</svg>

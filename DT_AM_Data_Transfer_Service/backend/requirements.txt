@@ -13,3 +13,4 @@ bcrypt==4.1.2
 cryptography==42.0.8
 aiocoap==0.4.7
 websockets==12.0
+redis>=5.0,<7

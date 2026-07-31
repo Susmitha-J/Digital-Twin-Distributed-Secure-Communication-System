@@ -188,5 +188,8 @@ def receive_file():
     }), 200
 
 if __name__ == "__main__":
-    app.run(port=5002, debug=True)
+    app.run(
+        port=5002,
+        debug=os.getenv("FLASK_DEBUG", "false").lower() in {"1", "true", "yes"},
+    )
 

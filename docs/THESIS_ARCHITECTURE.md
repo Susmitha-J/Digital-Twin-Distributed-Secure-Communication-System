@@ -26,6 +26,36 @@ flowchart LR
     C --> D
 ```
 
+### Event-driven experiment path
+
+The original synchronous HTTP endpoints remain available for comparison. The
+event path stages plaintext only inside the DT boundary and publishes a reference
+to RabbitMQ. A DT worker runs the existing analysis/encryption/IPFS/Fabric flow.
+Only accepted jobs produce `gcode.ready.for.am`; the AM consumer then fetches the
+encrypted CID and invokes the existing AM verification/decryption boundary.
+
+```mermaid
+flowchart LR
+    X[Experiment runner] -->|JWT + G-code| B[DT event intake]
+    B -->|staged path + UUID| Q1[[RabbitMQ analysis queue]]
+    Q1 --> W[DT analysis worker]
+    W --> M[ML service]
+    W -->|malicious: terminal rejection| R[(Redis job cache)]
+    W -->|benign: CP-ABE + IPFS + Fabric| Q2[[RabbitMQ AM queue]]
+    Q2 --> A[AM event consumer]
+    A -->|fetch encrypted CID| I[IPFS]
+    A -->|verify UUID/CID/owner| F[Fabric API]
+    A -->|local verified delivery| V[AM receiver]
+    V --> R
+    Q1 -. failed after retries .-> D1[[Analysis dead-letter queue]]
+    Q2 -. failed after retries .-> D2[[AM dead-letter queue]]
+```
+
+RabbitMQ messages are persistent, manually acknowledged, retried up to the
+configured limit, and dead-lettered on final failure. Redis caches lifecycle
+state and idempotency claims with a bounded TTL. It is not the authoritative
+audit store; experiment events remain in MongoDB.
+
 ## Processing order and trust boundaries
 
 The DT backend performs anomaly analysis before encryption. An anomalous file is rejected before consuming CP-ABE, IPFS, Fabric, and AM-transfer resources. Accepted analysis results are stored with the MongoDB upload metadata.
@@ -57,6 +87,8 @@ The anomaly model sees plaintext only inside the DT domain. AM independently ver
 | Pinata/IPFS | external | Content-addressed encrypted-bundle storage |
 | Fabric API | 3000 | `StoreMetadata` and `QueryMetadata` ledger access |
 | Fabric network | containers | Permissioned ledger and world-state consensus |
+| RabbitMQ | 5672/15672 | Durable DT analysis and DT-to-AM event delivery |
+| Redis | 6379 or Compose 6380 | Job-status cache and idempotency claims |
 
 ## Cryptographic bundle
 
@@ -167,11 +199,11 @@ Server events are stored in `DigitalTwin.ExperimentEvents`. The protected endpoi
 
 ## Current limitations
 
-1. The trained model and matching metadata are not present, so inference accuracy is not yet testable.
+1. Model results are valid only for the exact checkpoint/metadata pair used in an experiment.
 2. Feature extraction depends on Cura or Prusa layer comments; unsupported slicers may produce no layers.
 3. Model validity is limited to the training distribution, printer configuration, slicers, materials and attacks represented in the dataset.
 4. Attention weights are diagnostic and must not be presented as causal explanations.
-5. The current React UI does not visualize per-layer anomaly results or Fabric audit history.
+5. The React UI visualizes per-layer anomaly results but does not yet visualize RabbitMQ depth or Fabric audit history.
 6. Pinata is an external availability and credential dependency.
 7. Fabric uses an administrative wallet identity in the current API; production deployments need per-service identities and least privilege.
 8. CP-ABE key records historically contain duplicates. Bundle decryption currently tries the user's keys; key versioning and revocation are not implemented.
@@ -180,6 +212,8 @@ Server events are stored in `DigitalTwin.ExperimentEvents`. The protected endpoi
 11. The AM receiver writes decrypted G-code to disk; secure deletion and encrypted-at-rest storage are not implemented.
 12. A successful anomaly result is a statistical decision, not proof that the G-code is safe.
 13. No physical printer interlock is implemented; the current manufacturing boundary is a software acceptance decision.
-14. End-to-end tests and controlled experiment fixtures still need to be added after the model is supplied.
+14. The event runner provides controlled fixtures, but a complete run still requires all external services and valid Pinata credentials.
 15. AM currently trusts the DT-side anomaly result; the result is stored in MongoDB but is not signed or committed to Fabric.
-16. The measured DT-to-AM transport is currently synchronous HTTP. RabbitMQ/AMQPS remains a proposed event-driven extension and must be benchmarked as a separate transport condition rather than mixed into HTTP results.
+16. RabbitMQ delivery currently uses local development credentials without TLS. Defense measurements must identify this as AMQP, not AMQPS, and benchmark it separately from the retained synchronous HTTP path.
+17. DT event staging is local disk shared with the DT worker; multi-host deployment requires private object staging with lifecycle deletion.
+18. Redis is a cache, so job status can expire; MongoDB events and generated CSV/JSON reports are the durable experiment record.

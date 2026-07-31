@@ -1,4 +1,4 @@
-protocol: "mqtt"   # switch to mqtt, amqp, coap etc.
+protocol: "http"   # HTTP is the working G-code file-transfer path to AM
 
 # HTTP configuration
 http:

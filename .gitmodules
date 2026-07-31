@@ -1,0 +1,3 @@
+[submodule "ml-anomaly-detection"]
+	path = ml-anomaly-detection
+	url = https://github.com/Susmitha-J/Multilabel-layer-wise-anomaly-detection-in-3D-printing.git

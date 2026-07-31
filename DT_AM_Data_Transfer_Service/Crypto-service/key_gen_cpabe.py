@@ -5,15 +5,15 @@ CRYPTO_SERVICE_URL = "http://localhost:5001"   # ✅ now points to CP-ABE servic
 users = {
     "DT_User": [
         "AM",
-        "Zone1",
-        "accesslevel5",
-        "DefaultPrinter"
+        "ZONE1",
+        "ACCESSLEVEL5",
+        "DEFAULTPRINTER"
     ],
     "AM_User": [
         "AM",
-        "Zone1",
-        "accesslevel5",
-        "DefaultPrinter"
+        "ZONE1",
+        "ACCESSLEVEL5",
+        "DEFAULTPRINTER"
     ]
 }
 

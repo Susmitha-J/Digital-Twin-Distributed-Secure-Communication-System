@@ -4,7 +4,7 @@ import json
 import websockets
 from websockets import WebSocketServerProtocol
 
-from base import CommsAdapter
+from .base import CommsAdapter
 
 
 class WebSocketAdapter(CommsAdapter):

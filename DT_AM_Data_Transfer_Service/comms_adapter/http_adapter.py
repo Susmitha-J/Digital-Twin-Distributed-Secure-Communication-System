@@ -11,12 +11,19 @@ class HTTPAdapter(CommsAdapter):
         files = {"file": data["file"]}
         payload = {
             "data_id": data.get("data_id"),
-            "sender": data.get("sender")
+            "sender": data.get("sender"),
+            "transaction_id": data.get("transaction_id"),
+            "file_hash": data.get("file_hash"),
+            "owner": data.get("owner"),
+            "request_id": data.get("request_id"),
+            "experiment_id": data.get("experiment_id"),
         }
         print(f"Sending data to {self.endpoint} with payload: {payload.keys()}")
         response = requests.post(self.endpoint, files=files, data=payload)
         print("HTTPAdapter send response:", response.status_code, response.text)
-        return response.json()
+        result = response.json()
+        result["_http_status"] = response.status_code
+        return result
 
     def receive(self):
         # Not really needed for HTTP push style

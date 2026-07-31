@@ -1,0 +1,14 @@
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.dtclient_token
+received_files/
+DT_AM_Data_Transfer_Service/received_files/
+DT_AM_Data_Transfer_Service/AM/received_files/
+ml-anomaly-detection/Models/*
+!ml-anomaly-detection/Models/.gitkeep
+ml-anomaly-detection/Results/*
+!ml-anomaly-detection/Results/.gitkeep
+experiments/results/

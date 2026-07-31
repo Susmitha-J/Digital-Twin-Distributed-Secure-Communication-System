@@ -2,7 +2,7 @@
 import json
 import pika
 
-from base import CommsAdapter  # same style as your other adapters
+from .base import CommsAdapter
 
 
 class AMQPAdapter(CommsAdapter):

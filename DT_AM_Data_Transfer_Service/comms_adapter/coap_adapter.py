@@ -3,7 +3,7 @@ import asyncio
 import aiocoap
 import aiocoap.resource as resource
 
-from base import CommsAdapter
+from .base import CommsAdapter
 
 
 class CoAPAdapter(CommsAdapter):

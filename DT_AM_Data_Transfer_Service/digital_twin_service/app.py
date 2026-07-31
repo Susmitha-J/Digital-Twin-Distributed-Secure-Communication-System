@@ -112,7 +112,7 @@ def upload_gcode():
             return jsonify({"message": "Empty file"}), 400
 
         # Access policy (still hard-coded for now)
-        access_policy = "((AM and Zone1) and (level5 and DefaultPrinter))"
+        access_policy = "((AM and Zone1) and (accesslevel5 and DefaultPrinter))"
 
         # 1) CP-ABE encrypt via external service
         encrypt_response = cpabe_encrypt_gcode(original_content, access_policy)

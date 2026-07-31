@@ -6,6 +6,7 @@ from hashlib import sha1
 from datetime import datetime
 import base64
 import bson
+import re
 
 app = Flask(__name__)
 
@@ -90,7 +91,15 @@ def decrypt():
     user_attrs = user["attributes"]
     base_time = user["base_time"]
 
-    for attr in msg["policy"]:
+    # Policies are stored as expressions such as
+    # "((AM and Zone1) and (level5 and DefaultPrinter))". Extract attribute
+    # names rather than iterating over individual characters.
+    policy_attributes = [
+        token for token in re.findall(r"[A-Za-z0-9_-]+", msg["policy"])
+        if token.lower() not in {"and", "or"}
+    ]
+
+    for attr in policy_attributes:
         if attr not in user_attrs:
             return jsonify({"error": f"Missing attribute: {attr}"}), 403
 

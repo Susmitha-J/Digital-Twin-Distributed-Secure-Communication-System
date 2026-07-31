@@ -78,6 +78,14 @@ def load_adapter(config_file: str, direction: str | None = None):
             cfg = root
             return _build_adapter_from_config(cfg)
 
+        # Selector style: protocol: http plus separate http/mqtt blocks.
+        active_proto = str(root.get("protocol", "")).lower()
+        proto_cfg = root.get(active_proto)
+        if active_proto and isinstance(proto_cfg, dict):
+            return _build_adapter_from_config(
+                {"protocol": active_proto, **proto_cfg}
+            )
+
         raise ValueError(
             f"Structured config detected in {config_file}, but direction=None. "
             f"Call load_adapter(config_file, direction='from_dt'|'to_dt')."

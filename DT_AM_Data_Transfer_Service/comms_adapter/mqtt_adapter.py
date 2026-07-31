@@ -3,7 +3,7 @@ import json
 import ssl
 import paho.mqtt.client as mqtt
 
-from base import CommsAdapter
+from .base import CommsAdapter
 
 
 class MQTTAdapter(CommsAdapter):
